@@ -10,3 +10,15 @@ node_modules/
 id.json
 wallet*.json
 .keys/
+
+/bin/
+/examples/
+/node-v*/
+/solana-release/
+/rustup-init
+/tools.tar.bz2
+*.log
+/phase1/app/
+/phase1/yarn.lock
+/phase1/README.md
+/phase2/TARRRIF_BUILD_PROMPT.md

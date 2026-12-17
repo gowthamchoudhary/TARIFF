@@ -1,0 +1,1 @@
+{"private":true,"type":"module","scripts":{"test":"bash test.sh","round":"node round.mjs"},"dependencies":{"@magicblock-labs/ephemeral-rollups-sdk":"^0.18.2","@solana/web3.js":"^1.99.0"}}
