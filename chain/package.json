@@ -1,0 +1,13 @@
+{
+  "name": "tarrrif-chain-check",
+  "private": true,
+  "engines": { "node": "24.10.0" },
+  "scripts": {
+    "test": "node --test check.test.mjs",
+    "check:devnet": "node devnet.mjs"
+  },
+  "dependencies": {
+    "@coral-xyz/anchor": "0.32.1",
+    "@solana/web3.js": "1.98.4"
+  }
+}
