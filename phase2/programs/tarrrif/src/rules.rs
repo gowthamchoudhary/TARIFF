@@ -1,0 +1,312 @@
+#[cfg(not(standalone))]
+use anchor_lang::prelude::*;
+type Check = std::result::Result<(), Fault>;
+#[cfg_attr(not(standalone), anchor_lang::error_code)]
+#[cfg_attr(standalone, derive(Debug, PartialEq))]
+pub enum Fault {
+    Invalid,
+    Insufficient,
+    Limit,
+    TariffChanged,
+    Expired,
+    Unauthorized,
+}
+
+#[cfg_attr(not(standalone), derive(AnchorSerialize, AnchorDeserialize))]
+#[derive(Clone, Copy, Default)]
+pub struct State {
+    pub tariffs: [u8; 8],
+    pub offers: [Offer; 3],
+    pub cash: u64,
+    pub goods: [u32; 4],
+    pub pop: u16,
+    pub levels: [u8; 3],
+}
+pub const NATIONS: [&str; 8] = [
+    "India",
+    "Brazil",
+    "USA",
+    "Saudi Arabia",
+    "China",
+    "Australia",
+    "Taiwan",
+    "Japan",
+];
+impl State {
+    pub fn new() -> Self {
+        Self {
+            cash: 1000,
+            pop: 100,
+            ..Self::default()
+        }
+    }
+    pub fn produce(&mut self, id: usize) -> Check {
+        if id >= NATIONS.len() {
+            return Err(Fault::Invalid);
+        }
+        self.goods[id / 2] += u32::from(self.pop) / 10;
+        Ok(())
+    }
+}
+#[test]
+fn nations() {
+    for id in 0..8 {
+        let mut s = State::new();
+        assert_eq!((s.cash, s.pop, s.levels), (1000, 100, [0; 3]));
+        s.produce(id).unwrap();
+        assert_eq!(s.goods[id / 2], 10);
+        assert_eq!(s.goods.iter().sum::<u32>(), 10);
+    }
+}
+#[test]
+fn floor_production() {
+    let mut s = State::new();
+    s.pop = 89;
+    s.produce(2).unwrap();
+    s.pop = 0;
+    s.produce(2).unwrap();
+    assert_eq!(s.goods, [0, 8, 0, 0]);
+}
+impl State {
+    pub fn trade(&mut self, prices: &mut [u16; 4], g: usize, buy: bool) -> Check {
+        if g >= 4 || self.pop == 0 {
+            return Err(Fault::Invalid);
+        }
+        let p = &mut prices[g];
+        if buy {
+            if self.cash < *p as u64 {
+                return Err(Fault::Insufficient);
+            }
+            self.cash -= *p as u64;
+            self.goods[g] += 1;
+            *p = (*p + 5).min(200);
+        } else {
+            if self.goods[g] == 0 {
+                return Err(Fault::Insufficient);
+            }
+            *p = (*p - 5).max(10);
+            self.goods[g] -= 1;
+            self.cash += *p as u64;
+        }
+        Ok(())
+    }
+}
+#[test]
+fn market() {
+    let mut s = State::new();
+    let mut p = [50; 4];
+    s.trade(&mut p, 1, true).unwrap();
+    assert_eq!((s.cash, p[1]), (950, 55));
+    s.trade(&mut p, 1, false).unwrap();
+    assert_eq!((s.cash, p[1]), (1000, 50));
+    assert!(s.trade(&mut p, 1, false).is_err());
+}
+#[test]
+fn bounds() {
+    let mut s = State::new();
+    let mut p = [200, 10, 50, 50];
+    s.trade(&mut p, 0, true).unwrap();
+    s.goods[1] = 1;
+    s.trade(&mut p, 1, false).unwrap();
+    assert_eq!((p, s.cash), ([200, 10, 50, 50], 810));
+    s.cash = 0;
+    assert!(s.trade(&mut p, 2, true).is_err());
+    assert_eq!(p[2], 50);
+}
+#[cfg_attr(not(standalone), derive(AnchorSerialize, AnchorDeserialize))]
+#[derive(Clone, Copy, Default)]
+pub struct Offer {
+    pub good: u8,
+    pub qty: u32,
+    pub price: u32,
+}
+impl Offer {
+    fn total(self) -> u64 {
+        self.qty as u64 * self.price as u64
+    }
+}
+impl State {
+    pub fn tariff(&mut self, me: u8, rival: u8, rate: u8) -> Check {
+        if rival >= 8 || me == rival || !matches!(rate, 0 | 10 | 25) {
+            return Err(Fault::Invalid);
+        }
+        self.tariffs[rival as usize] = rate;
+        Ok(())
+    }
+    pub fn post(&mut self, o: Offer) -> Check {
+        if o.good >= 4 || o.total() == 0 {
+            return Err(Fault::Invalid);
+        }
+        let slot = self
+            .offers
+            .iter_mut()
+            .find(|x| x.qty == 0)
+            .ok_or(Fault::Limit)?;
+        self.cash = self
+            .cash
+            .checked_sub(o.total())
+            .ok_or(Fault::Insufficient)?;
+        *slot = o;
+        Ok(())
+    }
+    pub fn fill(&mut self, seller: &mut Self, id: usize, slot: usize, max_tariff: u8) -> Check {
+        let rate = *self.tariffs.get(id).ok_or(Fault::Invalid)?;
+        if rate > max_tariff {
+            return Err(Fault::TariffChanged);
+        }
+        let o = self.offers.get_mut(slot).ok_or(Fault::Invalid)?;
+        if o.qty == 0 || self.pop == 0 || seller.pop == 0 {
+            return Err(Fault::Invalid);
+        }
+        let g = o.good as usize;
+        let tax = o.total() * rate as u64 / 100;
+        seller.goods[g] = seller.goods[g]
+            .checked_sub(o.qty)
+            .ok_or(Fault::Insufficient)?;
+        self.goods[g] += o.qty;
+        self.cash += tax;
+        seller.cash += o.total() - tax;
+        *o = Offer::default();
+        Ok(())
+    }
+    pub fn refund(&mut self) {
+        for o in &mut self.offers {
+            self.cash += o.total();
+            *o = Offer::default()
+        }
+    }
+}
+#[cfg(test)]
+const DEAL: Offer = Offer {
+    good: 1,
+    qty: 2,
+    price: 50,
+};
+#[test]
+fn escrow() {
+    let mut s = State::new();
+    for _ in 0..3 {
+        s.post(DEAL).unwrap()
+    }
+    assert_eq!(s.cash, 700);
+    assert!(s.post(DEAL).is_err());
+    s.refund();
+    s.refund();
+    assert_eq!(s.cash, 1000);
+    assert!(s.post(Offer { price: 501, ..DEAL }).is_err());
+}
+#[test]
+fn protected_fill() {
+    let (mut a, mut b) = (State::new(), State::new());
+    a.post(DEAL).unwrap();
+    assert!(a.tariff(0, 0, 10).is_err());
+    assert!(a.tariff(0, 2, 15).is_err());
+    a.tariff(0, 2, 25).unwrap();
+    assert!(a.fill(&mut b, 2, 0, 25).is_err());
+    b.produce(2).unwrap();
+    assert!(matches!(
+        a.fill(&mut b, 2, 0, 10),
+        Err(Fault::TariffChanged)
+    ));
+    assert_eq!((b.goods[1], a.cash), (10, 900));
+    a.fill(&mut b, 2, 0, 25).unwrap();
+    a.refund();
+    assert_eq!((a.cash, b.cash, a.goods[1], b.goods[1]), (925, 1075, 2, 8));
+    assert!(a.fill(&mut b, 2, 0, 25).is_err());
+}
+impl State {
+    pub fn feed(&mut self) -> Check {
+        if self.pop == 0 || self.pop >= 150 {
+            return Err(Fault::Limit);
+        }
+        self.goods[0] = self.goods[0].checked_sub(2).ok_or(Fault::Insufficient)?;
+        self.pop = (self.pop + 10).min(150);
+        Ok(())
+    }
+    // Levels in Tech, Green, Shield order.
+    pub fn upgrade(&mut self, level: usize) -> Check {
+        let g = *[3, 1, 2].get(level).ok_or(Fault::Invalid)?;
+        if self.pop == 0 || self.levels[level] >= 3 {
+            return Err(Fault::Limit);
+        }
+        self.goods[g] = self.goods[g].checked_sub(4).ok_or(Fault::Insufficient)?;
+        self.levels[level] += 1;
+        Ok(())
+    }
+    pub fn score(&self, prices: [u16; 4]) -> u64 {
+        self.cash
+            + self
+                .goods
+                .iter()
+                .zip(prices)
+                .map(|(&q, p)| q as u64 * p as u64)
+                .sum::<u64>()
+            + 500 * self.levels[0] as u64
+            + 5 * self.pop as u64
+    }
+}
+pub fn climate(rows: &mut [&mut State; 8], base: u16) -> usize {
+    let mut loot = [0u32; 4];
+    let mut alive = 0;
+    for s in rows.iter_mut() {
+        s.refund();
+        let damage = base.saturating_sub(s.levels[1] as u16 * s.pop / 10);
+        s.pop = s.pop.saturating_sub(damage);
+        if s.pop == 0 {
+            for (l, q) in loot.iter_mut().zip(&mut s.goods) {
+                *l += *q;
+                *q = 0
+            }
+        } else {
+            alive += 1
+        }
+    }
+    if alive > 0 {
+        for s in rows.iter_mut().filter(|s| s.pop > 0) {
+            for (q, l) in s.goods.iter_mut().zip(loot) {
+                *q += l / alive as u32
+            }
+        }
+    }
+    alive
+}
+#[test]
+fn feeding() {
+    let mut s = State::new();
+    assert!(s.feed().is_err());
+    s.goods[0] = 12;
+    for _ in 0..5 {
+        s.feed().unwrap()
+    }
+    assert_eq!(s.pop, 150);
+    assert!(s.feed().is_err());
+    assert_eq!(s.goods[0], 2)
+}
+#[test]
+fn upgrades() {
+    let mut s = State::new();
+    s.goods = [0, 12, 12, 12];
+    for i in 0..3 {
+        for _ in 0..3 {
+            s.upgrade(i).unwrap()
+        }
+        assert!(s.upgrade(i).is_err())
+    }
+    assert_eq!(s.score([50; 4]), 3000);
+    assert_eq!(s.goods, [0; 4])
+}
+#[test]
+fn strike() {
+    let mut a = [State::new(); 8];
+    a[0].pop = 10;
+    a[0].goods = [14; 4];
+    a[1].levels[1] = 1;
+    a[2].levels[1] = 3;
+    a[3].post(DEAL).unwrap();
+    assert_eq!(climate(&mut a.each_mut(), 20), 7);
+    assert_eq!(a.map(|s| s.pop), [0, 90, 100, 80, 80, 80, 80, 80]);
+    assert_eq!(a[0].goods, [0; 4]);
+    assert!(a[0].feed().is_err());
+    assert_eq!(a[3].cash, 1000);
+    assert!(a[1..].iter().all(|s| s.goods == [2; 4]));
+}

@@ -1,0 +1,8 @@
+target/
+node_modules/
+*.key
+*keypair*.json
+.env*
+.anchor/
+node_modules
+*.log
