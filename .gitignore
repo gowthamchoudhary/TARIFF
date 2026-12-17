@@ -1,0 +1,12 @@
+./ venv
+.upstream/
+target/
+node_modules/
+.anchor/
+.env*
+*.pem
+*.key
+*keypair*.json
+id.json
+wallet*.json
+.keys/
