@@ -149,8 +149,7 @@ for (;;) {
               batches.push({ seat, list: [] })
             batches.at(-1).list.push(move)
           }
-          await Promise.all(
-            batches.map(async ({ list }, j) => {
+          const execute = async ({ list }, j) => {
               try {
                 await run('bot-' + s.round + '-' + beat + '-' + j, list)
               } catch (e) {
@@ -162,8 +161,14 @@ for (;;) {
                   e.message.slice(0, 180),
                 )
               }
-            }),
-          )
+            }
+          // Submit buys in quote order. Offers and non-market actions are independent.
+          if ([3, 4, 6, 7].includes(beat)) {
+            for (let i = 0; i < batches.length; i += 3) {
+              const list = batches.slice(i, i + 3).flatMap(batch => batch.list)
+              await execute({ list }, i)
+            }
+          } else await Promise.all(batches.map(execute))
         }
         await sleep(Math.min(1500, trade * 50))
       }
