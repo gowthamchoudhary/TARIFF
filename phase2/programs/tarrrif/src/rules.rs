@@ -402,3 +402,86 @@ fn tie_bye_and_missing_opponent() {
     assert_eq!(a[0].goods[1], 20);
     assert!(war(&mut a.each_mut(), [0; 8], 30).is_err());
 }
+
+/// A request transitions from empty to pending to ready exactly once per intermission.
+#[cfg_attr(not(standalone), derive(AnchorSerialize, AnchorDeserialize))]
+#[derive(Default, Copy, Clone)]
+pub struct Draw {
+    pub pending: u8,
+    pub ready: bool,
+    pub seed: [u8; 32],
+}
+impl Draw {
+    pub fn request(&mut self, round: u8, phase: u8) -> Check {
+        if phase != 2 || !(1..=2).contains(&round) || self.pending != 0 {
+            return Err(Fault::Invalid);
+        }
+        self.pending = round + 1;
+        Ok(())
+    }
+    pub fn fulfill(&mut self, round: u8, phase: u8, target: u8, seed: [u8; 32]) -> Check {
+        if phase != 2
+            || self.ready
+            || target != round + 1
+            || self.pending != target
+            || !(2..=3).contains(&target)
+        {
+            return Err(Fault::Invalid);
+        }
+        self.seed = seed;
+        self.ready = true;
+        Ok(())
+    }
+    pub fn opponents(&self, target: u8, live: [bool; 8]) -> std::result::Result<[u8; 8], Fault> {
+        if !self.ready || self.pending != target {
+            return Err(Fault::Invalid);
+        }
+        let mut seats = [0; 8];
+        let mut n = 0;
+        for (i, alive) in live.iter().enumerate() {
+            if *alive {
+                seats[n] = i as u8;
+                n += 1
+            }
+        }
+        // Fisher-Yates with one independent 32-bit VRF word per swap.
+        for (k, i) in (1..n).rev().enumerate() {
+            let word = u32::from_le_bytes(self.seed[4 * k..4 * k + 4].try_into().unwrap());
+            seats.swap(i, ((word as u64 * (i + 1) as u64) >> 32) as usize);
+        }
+        let mut pairs = [NONE; 8];
+        for p in seats[..n].chunks_exact(2) {
+            pairs[p[0] as usize] = p[1];
+            pairs[p[1] as usize] = p[0]
+        }
+        Ok(pairs)
+    }
+}
+#[test]
+fn scoped_draw_is_one_shot() {
+    let mut d = Draw::default();
+    assert!(d.request(1, 1).is_err());
+    d.request(1, 2).unwrap();
+    assert!(d.request(1, 2).is_err());
+    assert!(d.fulfill(1, 2, 3, [1; 32]).is_err());
+    assert!(d.opponents(2, [true; 8]).is_err());
+    d.fulfill(1, 2, 2, [7; 32]).unwrap();
+    assert!(d.fulfill(1, 2, 2, [8; 32]).is_err());
+    assert!(d.request(1, 2).is_err());
+    assert!(d.opponents(3, [true; 8]).is_err());
+    for mask in 0u16..256 {
+        let live = std::array::from_fn(|i| mask & (1 << i) != 0);
+        let p = d.opponents(2, live).unwrap();
+        assert_eq!(
+            p.iter().filter(|&&i| i != NONE).count(),
+            mask.count_ones() as usize / 2 * 2
+        );
+        for (i, &j) in p.iter().enumerate() {
+            if j != NONE {
+                assert!(live[i]);
+                assert_ne!(i, j as usize);
+                assert_eq!(p[j as usize], i as u8)
+            }
+        }
+    }
+}
