@@ -182,7 +182,7 @@ pub mod tarrrif {
         msg!(
             "Round {}: {}",
             next,
-            ["Climate 20", "War 30", "Climate 35 then War 35"][(next - 1) as usize]
+            ["Climate 20", "War 30", "Climate 50 then War 50"][(next - 1) as usize]
         );
         Ok(())
     }
