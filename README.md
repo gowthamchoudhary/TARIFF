@@ -1,9 +1,46 @@
 # TARRRIF
 
-Solana devnet strategy game using Anchor and MagicBlock Ephemeral Rollups.
+[Play on Solana Devnet](https://tarrrif-devnet.vercel.app/) ? [Wallet-free mock](https://tarrrif-devnet.vercel.app/?mock=1) ? [Match screenshots and receipts](https://tarrrif-devnet.vercel.app/match.html)
 
-- [Phase 2 engine and round verification](phase2/RUN.md)
-- [Explorer receipts](phase2/EXPLORER.md)
-- Phase 1 contains the counter integration check adapted from [MagicBlock's Anchor example](https://github.com/magicblock-labs/magicblock-engine-examples/tree/788f335995f744d69cb31c773ce261b9649957a4/counter/anchor). See LICENSE-MagicBlock. Its MagicSVM tests expect that checkout at examples/ for test-utils.
+Eight nations compete through trade, climate strikes and war on a zoomable 3D map. Choose a nation with Phantom on Devnet, or use **Play vs bots** to take a free seat automatically. Other people can join the public lobby before the countdown ends. Empty seats play as builders, traders or hoarders. See [bot balance results](phase2/BALANCE.md).
 
-Run the standalone engine tests with `cd phase2 && bash test.sh` using Rust 1.89.0. Live scripts reference the original WSL environment and local devnet keys, which are excluded. Use `npm ci` in phase2 and `node verify.mjs final` for a read-only comparison of the deployed accounts without wallet keys.
+**Demo video** ? recording link to be added.
+
+## Rules
+
+* Begin with 1,000 cash and 100 people. At each round start, a nation produces one unit of its specialty per ten people. India and Brazil produce Food, USA and Saudi Arabia Energy, China and Australia Minerals, Taiwan and Japan Chips.
+* Market prices start at 50. Buy at the current price and raise it by 5. Selling lowers the price by 5 before paying. Bounds are 10 and 200. A buy offer locks cash until filled or refunded at strike time. The buyer sets a seller-specific tariff of 0%, 10% or 25%. A seller can cap the accepted tariff.
+* Spend two Food for ten people up to 150. Four Energy, Minerals or Chips buy one level of Green, Shield or Tech respectively, up to three levels.
+* Round one brings climate damage of 20. Round two brings war damage of 30. Round three applies climate 35 then war 35. Green reduces climate damage by Green times population divided by ten. War compares Shield times population. The weaker nation loses people and a fifth of each good. Its Shield power divided by ten reduces damage. Ties take half damage each. An unpaired nation sits out.
+* Zero population eliminates a nation. Survivors split its goods in whole units. Highest surviving score wins. Add cash, the proceeds of liquidating inventory unit by unit, five per person and 500 per Tech level. Earlier seat wins equal scores. With no survivors there is no trophy.
+
+## Architecture
+
+The Anchor program in phase2 owns the game rules. Devnet stores the lobby directory, game, market and eight nation accounts. The keeper delegates the ten match accounts to a MagicBlock Ephemeral Rollup in Asia. The phase4 Next.js and Three.js client subscribes to rollup accounts over WebSockets and recovers snapshots over HTTP. Live and mock modes share GameClient.
+
+MagicBlock VRF supplies a draw during each intermission before war. Pairs are locked at round start. Session keys are implemented in the game program. The wallet authorizes an in-memory signer for up to one hour of gameplay on its nation. Reconnect after a reload or revoke with End session. The keeper can act only for unclaimed seats.
+
+The keeper commits and compares all ten accounts with devnet. It issues a single zero-decimal Token-2022 trophy with revoked mint authority to the winner. Bot awards go to the keeper wallet. The next lobby opens after verification.
+
+## Explorer
+
+* [Program](https://explorer.solana.com/address/U277dpLfpudKVzniMYiGza15yfSnZAEsUmTV1HoKTCy?cluster=devnet) and [settled bot match](https://explorer.solana.com/address/5yyNcoyXA2nhdrRfrrxETeYSCBi5AfKYKmLXZfjfVA2r?cluster=devnet)
+* [Round two VRF request](https://explorer.solana.com/tx/3Tk1ygD9nP23SpmwYGemkLV9abpnnJPBmJLFBGi164NKAriLuqZPVF5f4iF99oXV3VU4oVZtyMFRoiBZfpzZ2oF?cluster=custom&customUrl=https%3A%2F%2Fdevnet-as.magicblock.app%2F) and [round three VRF request](https://explorer.solana.com/tx/4Wk93E6cLDiK7LkQ7Msrc7WMsmCggHyc8f12kUmNv5VBeQz6wgGvbnK1VRMJBCA4HZRXKfqMp5K3XJp6ghA7nSgi?cluster=custom&customUrl=https%3A%2F%2Fdevnet-as.magicblock.app%2F)
+* [Japan trophy](https://explorer.solana.com/address/JAWFoCHm8jF1nvT7RumZJgRh17QgupVbJaAACmWVbam?cluster=devnet) and [mint transaction](https://explorer.solana.com/tx/jwETntXkVBqcEtJiLUkBZDEyJg4DXLbom2USCmqSPazbd5P1NbdPRwvQja1WDjUPatZqTQUmvjeSQ5jkR1h24R2?cluster=devnet)
+
+## Run locally
+
+With Node 24, from phase4 run npm ci, npm run land, npm test and npm run dev. Open http://localhost:3000 or append ?mock=1. The default build follows the public devnet directory. Wallet network reporting varies. Select Devnet manually if needed. [Devnet faucet](https://faucet.solana.com/).
+
+From phase2 with Rust and Node installed, run
+
+    npm ci
+    mkdir -p target
+    bash test.sh
+    cargo test -p tarrrif --lib
+    rustc --cfg standalone -Awarnings --edition=2021 tournament.rs -o target/tournament
+    node tournament.mjs
+
+See [keeper hosting and secrets](phase2/HOSTING.md) for automatic rotation and [single-match commands](phase4/PHASE5.md) for manual playtesting. Never run both against one active directory. [Earlier engine notes](phase2/RUN.md) and [Explorer receipts](phase2/EXPLORER.md) describe the initial integration.
+
+Phase 1 adapts [MagicBlock's counter example](https://github.com/magicblock-labs/magicblock-engine-examples/tree/788f335995f744d69cb31c773ce261b9649957a4/counter/anchor). See LICENSE-MagicBlock.
