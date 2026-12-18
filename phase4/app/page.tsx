@@ -180,6 +180,50 @@ export default function Page() {
     <Welcome play={(live) => <Game client={live} />} />
   );
 }
+function Prize({ client, bot }: { client: LiveGameClient; bot: boolean }) {
+  const [link, setLink] = useState<string>();
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    let closed = false,
+      timer: ReturnType<typeof setTimeout>,
+      tries = 0;
+    async function check() {
+      const url = await client.trophy().catch(() => undefined);
+      if (closed) return;
+      if (url) setLink(url);
+      else {
+        if (++tries > 12) setSlow(true);
+        timer = setTimeout(check, tries > 12 ? 30000 : 5000);
+      }
+    }
+    void check();
+    return () => {
+      closed = true;
+      clearTimeout(timer);
+    };
+  }, [client]);
+  return (
+    <div className="prize">
+      <img src="/trophy.svg" alt="Champion trophy" width="46" height="46" />
+      <div>
+        {link ? (
+          <a href={link} target="_blank" rel="noreferrer">
+            Trophy NFT ↗
+          </a>
+        ) : slow ? (
+          "Trophy not yet verified"
+        ) : (
+          "Settling trophy…"
+        )}
+        <br />
+        <small>
+          {bot ? "Bot prize · Keeper wallet" : "Winner’s wallet · Devnet"}
+        </small>
+      </div>
+      <a href="/">New lobby</a>
+    </div>
+  );
+}
 function Game({ client }: { client: GameClient }) {
   const s = useSyncExternalStore(
     client.subscribe,
@@ -590,6 +634,11 @@ function Game({ client }: { client: GameClient }) {
                     {winner === 255 ? "No survivors" : names[winner] + " wins"}
                   </h2>
                 )}
+                {winner !== null &&
+                  winner !== 255 &&
+                  client instanceof LiveGameClient && (
+                    <Prize client={client} bot={!!s.n[winner]?.bot} />
+                  )}
                 {ranking(s).map((j, k) => (
                   <button
                     className="order"

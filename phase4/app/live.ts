@@ -1,4 +1,4 @@
-import {
+﻿import {
   Connection,
   PublicKey,
   Keypair,
@@ -14,7 +14,10 @@ import { type GameClient, type Command, type Snapshot, names } from "./game";
 if (typeof window !== "undefined") globalThis.Buffer ??= Buffer;
 const rpc = "https://devnet-as.magicblock.app/";
 const program = new PublicKey(idl.address);
-const admin = new PublicKey("A2qZZrVgkaBtYWfWBf8Qjrhd6b1sv43BXcbRJERXyLpg");
+const admin = new PublicKey(
+  process.env.NEXT_PUBLIC_KEEPER ||
+    "A2qZZrVgkaBtYWfWBf8Qjrhd6b1sv43BXcbRJERXyLpg",
+);
 const directory = PublicKey.findProgramAddressSync(
   [Buffer.from("lobby"), admin.toBuffer()],
   program,
@@ -287,7 +290,7 @@ export class LiveGameClient implements GameClient {
       feePayer: key,
       recentBlockhash: (await this.connection.getLatestBlockhash()).blockhash,
     }).add(...(Array.isArray(ix) ? ix : [ix]));
-    if (owner) tx=await this.wallet.signTransaction(tx);
+    if (owner) tx = await this.wallet.signTransaction(tx);
     else tx.sign(this.session!);
     const sig = await this.connection.sendRawTransaction(tx.serialize());
     this.publish({ transaction: sig });
@@ -306,6 +309,25 @@ export class LiveGameClient implements GameClient {
       await wait(400);
     }
     throw Error("Confirmation pending. Check Explorer before retrying.");
+  }
+  async trophy() {
+    const token = new PublicKey("TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb");
+    const mint = await PublicKey.createWithSeed(
+      admin,
+      this.addresses[8].toBase58().slice(0, 32),
+      token,
+    );
+    const row = await new Connection(
+      "https://api.devnet.solana.com",
+      "confirmed",
+    ).getAccountInfo(mint);
+    if (
+      row?.owner.equals(token) &&
+      row.data.readUInt32LE(0) === 0 &&
+      row.data.readBigUInt64LE(36) === BigInt(1) &&
+      row.data[44] === 0
+    )
+      return explorer + "address/" + mint + "?cluster=devnet";
   }
   async connect() {
     if (this.wallet.readyState === "NotDetected")
