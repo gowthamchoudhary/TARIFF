@@ -329,14 +329,33 @@ export class LiveGameClient implements GameClient {
     )
       return explorer + "address/" + mint + "?cluster=devnet";
   }
-  async walletCheck(){
-    const wallet=(window as unknown as {phantom?:{solana?:{network?:string;chainId?:string}}}).phantom?.solana
-    const network=wallet?.network??wallet?.chainId
-    if(typeof network==="string" && /mainnet|testnet|localnet/i.test(network)) throw Error("Wrong network. Switch Phantom to Solana Devnet and reconnect.")
-    const key=this.wallet.publicKey
-    if(!key)throw Error("Connect Phantom first.")
-    const balance=await new Connection("https://api.devnet.solana.com","confirmed").getBalance(key).catch(()=>null)
-    return balance===0?"No devnet SOL. Request free SOL at the faucet. Sponsored rollup play may still work.":balance===null?"Could not check devnet balance. Verify Phantom is on Devnet.":""
+  async walletCheck() {
+    const wallet = (
+      window as unknown as {
+        phantom?: { solana?: { network?: string; chainId?: string } };
+      }
+    ).phantom?.solana;
+    const network = wallet?.network ?? wallet?.chainId;
+    if (
+      typeof network === "string" &&
+      /mainnet|testnet|localnet/i.test(network)
+    )
+      throw Error(
+        "Wrong network. Switch Phantom to Solana Devnet and reconnect.",
+      );
+    const key = this.wallet.publicKey;
+    if (!key) throw Error("Connect Phantom first.");
+    const balance = await new Connection(
+      "https://api.devnet.solana.com",
+      "confirmed",
+    )
+      .getBalance(key)
+      .catch(() => null);
+    return balance === 0
+      ? "No devnet SOL. Request free SOL at the faucet. Sponsored rollup play may still work."
+      : balance === null
+        ? "Could not check devnet balance. Verify Phantom is on Devnet."
+        : "";
   }
   async connect() {
     if (this.wallet.readyState === "NotDetected")
