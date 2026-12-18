@@ -25,4 +25,3 @@ await page.locator('[aria-label="Brazil details"]').click({ timeout: 3000 });
 await page.waitForTimeout(950);
 await page.screenshot({ path: "shots/brazil.png" });
 await b.close();
-
