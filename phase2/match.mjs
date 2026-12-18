@@ -55,7 +55,7 @@ function snapshot(s){
 async function play(){
  const accounts=await rollup.getMultipleAccountsInfo(pdas)
  assert(accounts.every(a=>a?.owner.equals(programId)))
- assert.equal(accounts[8].data.length,192)
+ assert.equal(accounts[8].data.length,224)
  for(;;){
  const s=await read()
  if(s.phase===3){snapshot(s);break}
