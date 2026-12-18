@@ -31,6 +31,7 @@ export function plan(s,beat,seed){
    const level=[-1,1,2,0][goal]
    if(goal===0?n.pop>=150:[n.tech,n.green,n.shield][level]>=3)continue
    const need=(goal?4:2)-n.goods[goal]
+   if(goal===3&&need>0&&s.prices[3]+5*(need-1)>100)continue
    const cost=Array.from({length:Math.max(0,need)},(_,x)=>Math.min(200,s.prices[goal]+5*x)).reduce((a,b)=>a+b,0)
    if(cost>n.cash-(trader?30:builder?0:300))continue
    for(let x=0;x<need;x++)action('trade',goal,1)
