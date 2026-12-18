@@ -340,3 +340,65 @@ fn buying_never_beats_cost() {
     }
     assert_eq!(liquidation(3, 15), 30);
 }
+
+pub const NONE: u8 = 255;
+/// Opponent by seat. Skip a missing partner, including a round-three climate casualty.
+pub fn war(rows: &mut [&mut State; 8], pairs: [u8; 8], base: u16) -> Check {
+    for (i, &j) in pairs.iter().enumerate() {
+        if j != NONE && (j >= 8 || j as usize == i || pairs[j as usize] != i as u8) {
+            return Err(Fault::Invalid);
+        }
+    }
+    for (i, &j) in pairs.iter().enumerate() {
+        if j == NONE || j as usize <= i {
+            continue;
+        }
+        let (left, right) = rows.split_at_mut(j as usize);
+        let (a, b) = (&mut *left[i], &mut *right[0]);
+        if a.pop == 0 || b.pop == 0 {
+            continue;
+        }
+        let power = |s: &State| s.pop * s.levels[2] as u16;
+        if power(a) == power(b) {
+            for n in [a, b] {
+                n.pop = n.pop.saturating_sub(base / 2)
+            }
+        } else {
+            let (w, l) = if power(a) > power(b) { (a, b) } else { (b, a) };
+            l.pop = l.pop.saturating_sub(base.saturating_sub(power(l) / 10));
+            for (g, t) in l.goods.iter_mut().zip(&mut w.goods) {
+                let lost = *g / 5;
+                *g -= lost;
+                *t += lost;
+            }
+        }
+    }
+    Ok(())
+}
+#[test]
+fn shield_power_and_loot() {
+    let mut a = [State::new(); 8];
+    a[0].levels[2] = 2;
+    a[0].pop = 45;
+    a[1].levels[2] = 1;
+    a[0].goods = [4, 5, 19, 21];
+    war(
+        &mut a.each_mut(),
+        [1, 0, NONE, NONE, NONE, NONE, NONE, NONE],
+        30,
+    )
+    .unwrap();
+    assert_eq!((a[0].pop, a[1].pop), (24, 100));
+    assert_eq!(a[0].goods, [4, 4, 16, 17]);
+    assert_eq!(a[1].goods, [0, 1, 3, 4]);
+}
+#[test]
+fn tie_bye_and_missing_opponent() {
+    let mut a = [State::new(); 8];
+    a[2].pop = 0;
+    a[0].goods[1] = 20;
+    war(&mut a.each_mut(), [1, 0, 3, 2, NONE, NONE, NONE, NONE], 35).unwrap();
+    assert_eq!(a.map(|n| n.pop), [83, 83, 0, 100, 100, 100, 100, 100]);
+    assert_eq!(a[0].goods[1], 20);
+    assert!(war(&mut a.each_mut(), [0; 8], 30).is_err());
+}
