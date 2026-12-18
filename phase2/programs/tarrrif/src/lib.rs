@@ -87,16 +87,30 @@ pub mod tarrrif {
     }
     pub fn start(ctx: Context<Round>) -> Result<()> {
         let a = ctx.accounts;
-        require!(a.game.phase == 0, Fault::Invalid);
         let now = Clock::get()?.unix_timestamp;
-        a.game.round = 1;
+        let g = &a.game;
+        let next = next_round(g.phase, g.round, g.results_end, now)?;
+        if next > 1 {
+            let live = a.rows().map(|n| n.pop > 0);
+            let pairs = a.game.draw.opponents(next, live)?;
+            let slot = (next - 2) as usize;
+            require!(a.game.pairs[slot] == [NONE; 8], Fault::Invalid);
+            a.game.pairs[slot] = pairs;
+            a.game.draw = Draw::default();
+            msg!("War pairs by seat {:?}", pairs);
+        }
+        a.game.round = next;
         a.game.phase = 1;
         a.game.trade_end = now + 120;
         a.game.results_end = now + 180;
         for (i, n) in a.rows().into_iter().enumerate() {
-            n.produce(i)?;
+            n.produce(i)?
         }
-        msg!("Round 1: Climate 20");
+        msg!(
+            "Round {}: {}",
+            next,
+            ["Climate 20", "War 30", "Climate 35 then War 35"][(next - 1) as usize]
+        );
         Ok(())
     }
     pub fn request_pairs(ctx: Context<RequestPairs>) -> Result<()> {
@@ -183,7 +197,13 @@ pub mod tarrrif {
             a.game.phase == 1 && Clock::get()?.unix_timestamp >= a.game.trade_end,
             Fault::Expired
         );
-        let alive = climate(&mut a.rows(), 20);
+        let r = a.game.round;
+        let pairs = if r == 1 {
+            [NONE; 8]
+        } else {
+            a.game.pairs[(r - 2) as usize]
+        };
+        let alive = strike_round(&mut a.rows(), r, pairs)?;
         a.game.phase = if alive <= 1 { 3 } else { 2 };
         Ok(())
     }

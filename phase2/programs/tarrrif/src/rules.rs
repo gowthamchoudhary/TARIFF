@@ -246,12 +246,17 @@ impl State {
     }
 }
 pub fn climate(rows: &mut [&mut State; 8], base: u16) -> usize {
-    let mut loot = [0u32; 4];
-    let mut alive = 0;
     for s in rows.iter_mut() {
         s.refund();
         let damage = base.saturating_sub(s.levels[1] as u16 * s.pop / 10);
         s.pop = s.pop.saturating_sub(damage);
+    }
+    redistribute(rows)
+}
+pub fn redistribute(rows: &mut [&mut State; 8]) -> usize {
+    let mut loot = [0u32; 4];
+    let mut alive = 0;
+    for s in rows.iter_mut() {
         if s.pop == 0 {
             for (l, q) in loot.iter_mut().zip(&mut s.goods) {
                 *l += *q;
@@ -484,4 +489,59 @@ fn scoped_draw_is_one_shot() {
             }
         }
     }
+}
+pub fn next_round(phase: u8, round: u8, end: i64, now: i64) -> std::result::Result<u8, Fault> {
+    match (phase, round) {
+        (0, 0) => Ok(1),
+        (2, 1 | 2) if now >= end => Ok(round + 1),
+        _ => Err(Fault::Expired),
+    }
+}
+pub fn strike_round(
+    rows: &mut [&mut State; 8],
+    round: u8,
+    pairs: [u8; 8],
+) -> std::result::Result<usize, Fault> {
+    match round {
+        1 => return Ok(climate(rows, 20)),
+        2 => {
+            for n in rows.iter_mut() {
+                n.refund()
+            }
+        }
+        3 => {
+            if climate(rows, 35) <= 1 {
+                return Ok(rows.iter().filter(|s| s.pop > 0).count());
+            }
+        }
+        _ => return Err(Fault::Invalid),
+    }
+    war(rows, pairs, if round == 2 { 30 } else { 35 })?;
+    Ok(redistribute(rows))
+}
+#[test]
+fn three_round_schedule() {
+    assert_eq!(next_round(0, 0, 0, 0).unwrap(), 1);
+    assert!(next_round(1, 1, 180, 181).is_err());
+    assert!(next_round(2, 1, 180, 179).is_err());
+    assert_eq!(next_round(2, 1, 180, 180).unwrap(), 2);
+    assert_eq!(next_round(2, 2, 360, 360).unwrap(), 3);
+    assert!(next_round(2, 3, 540, 540).is_err());
+    let mut a = [State::new(); 8];
+    let p = [1, 0, 3, 2, 5, 4, 7, 6];
+    for (r, pop) in [(1, 80), (2, 65), (3, 13)] {
+        a[0].post(DEAL).unwrap();
+        strike_round(&mut a.each_mut(), r, p).unwrap();
+        assert_eq!(a[0].pop, pop);
+        assert_eq!(a[0].cash, 1000);
+    }
+}
+#[test]
+fn climate_before_war_no_repairing() {
+    let mut a = [State::new(); 8];
+    a[0].pop = 30;
+    a[0].goods[0] = 14;
+    strike_round(&mut a.each_mut(), 3, [1, 0, 3, 2, 5, 4, 7, 6]).unwrap();
+    assert_eq!((a[0].pop, a[1].pop, a[2].pop), (0, 65, 48));
+    assert_eq!(a[1].goods[0], 2);
 }
