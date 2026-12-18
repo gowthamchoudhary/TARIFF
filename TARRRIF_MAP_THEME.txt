@@ -1,0 +1,36 @@
+TARRRIF | Three.js map art and interaction reference
+Source: player-supplied illustrated world map, 1000 x 596. Visual direction for Phase 4.
+The colors below are visual estimates. This document captures the look, not the image pixels.
+
+FIRST IMPRESSION
+Open straight onto a colorful miniature world floating in a bright blue ocean. The continents feel like hand-painted tabletop islands. The map itself is the game background. Keep it visible behind controls and country details. The mood is playful, warm and inviting, even at world scale.
+
+WHAT THE REFERENCE SHOWS
+- Composition: wide landscape view, north up, Americas on the left, Europe and Africa in the middle, Asia to the right and Australia low right. The ocean fills the frame. Rounded cloud banks crop into all four edges, thickest at the corners. The center stays clear. Small ice floes frame the polar edges.
+- Perspective: a high, slightly oblique view. Roofs and ground are visible together with the front faces of buildings and cliffs. Elevated land has a narrow warm brown rock edge, pale sand lip, turquoise shallows and a soft shadow underneath.
+- Water: broad irregular bands of deep blue, medium blue and cyan follow the shores like nested contours. Add short curved white ripple strokes, tiny wavelets and occasional speckles. Avoid a uniform blue plane. Boats, a balloon, sea animals and a small yellow duck give the empty water a sense of scale.
+- Terrain: patchy lime and olive meadows, dense dark evergreen clusters, light blue lakes and winding rivers. Desert regions use sunny ochre, sand, palms and scattered stones. Northern areas have white snow, blue-gray shadows and sparse pines. Mountain chains are angular gray peaks with bright snowcaps.
+- Landmarks: oversized, recognizable miniature buildings rise above the trees. Examples include a clock tower, Eiffel Tower, pyramids, domed palace, winding wall, red shrine gate and sail-shaped opera house. Group small houses around a focal landmark. Keep painted roofs, window marks and shadows legible without photorealism.
+- Texture and light: matte gouache-like color patches, small brush marks, faceted rocks, rounded tree canopies and fluffy scalloped clouds. Light comes from above left. Use pale highlights, short soft shadows toward the lower right and darker contact shadows where props touch the ground. Separate shapes through color and value rather than thick black outlines.
+- Routes: bold white dashed paths with rounded turns cross land and sea. They curve around landmarks, weave between markers and disappear behind foreground objects.
+- Markers: upright shield signs on short wooden posts with a small top bar, pale rim, dark lower edge and cast shadow. The reference uses turquoise checks, gray question marks, a red crossed-swords sign and a checkered flag. These are visual references only. Do not add locked stages, a campaign or a finish-line mechanic.
+- The reference contains no open detail panel. The interaction and UI below extend its style.
+
+APPROXIMATE PALETTE
+Deep ocean #006FA2    Open water #108FC1    Shallows #43C5D3
+Grass #9DC641         Meadow #72A633        Pine #215D35
+Sand #F4C447          Rock #80776B          Cliff #925C36
+Snow #F5FCFF          Ice shadow #C5E2ED    Route #FFFFFF
+Teal shield #00B5BE   Red accent #D32C32    Ink #33434B
+
+TARRRIF ADAPTATION
+- This reference replaces the earlier dark grid ocean with bright painted water. Keep the flat, tilted 3D world, raised playable countries and eight-nation rules. Preserve geographic boundaries and clickable territories. Skip Antarctica. Before using any default India geometry, ask the player for the compliant India GeoJSON specified in the build prompt.
+- Use Three.js through React Three Fiber and drei. Build extruded country meshes from world-atlas countries-50m with d3-geo and topojson-client. Preserve holes and separate islands. Use an angled orthographic camera to retain the illustrated scale. Paint terrain details onto the surfaces and use actual depth for cliffs, trees, landmarks and markers. Keep ocean bands behind the shore and the cloud frame at the viewport edges.
+- At entry, fit the world and all eight markers in the clear area. Keep the whole map visible until the player chooses a nation. At distant zoom, prioritize nation signs and silhouette. Reveal smaller terrain details as the camera approaches. Keep icons upright and readable.
+- Drag to pan, wheel or pinch to zoom, with limits. A drag must not trigger a tap. Hover gently lifts the country and highlights its rim. Click or tap the land, sign or floating card to focus the camera and open details. Give Taiwan an oversized clickable beacon. Provide a close control that restores the previous view.
+- Retain the same painted map during selection. Use a compact floating panel beside the nation on desktop and a bottom sheet on phones. Keep the selected landmark visible. Use a warm ivory surface, rounded beveled edges, wood details, soft shadows, dark readable numbers and a colored shield header. Avoid covering the world with an opaque dashboard.
+- Floating card: flag color, alias, population bar, product icon, Green and Shield levels. Focused panel: nation, alias, own good, cash, population out of 150, all four inventory counts, current market prices, Tech, Green and Shield levels out of 3, active offers, applicable tariffs and score. Show the selected rival's tariff on the seller before a fill and expose the max_tariff limit. Keep actions subject to ownership and round phase.
+- Use lucide-react icons with text labels and numeric values. Wheat for Food (India, Brazil), Zap for Energy (USA, Saudi Arabia), Gem for Minerals (China, Australia), Cpu for Chips (Taiwan, Japan) and Tech, Leaf for Green, Shield for Shield, Users for population. Use distinct accents plus icon shapes. No emoji.
+- Keep round, countdown and threat at top, player summary left, market prices and direction arrows right, Buy, Sell, Offer, Feed, Upgrade and Tariffs below. Carry the same shield, paint and wood treatment through leaderboard, results and trophy screens.
+- Adapt the white dashed paths to actual trade connections. Animate the good along the seller-to-buyer arc. Use amber storm accents for climate and red paired lines for war. Keep alert colors temporary so they do not obscure terrain. Damage numbers rise and eliminated nations sink and gray out.
+- Read values through GameClient. Use mock data in Phase 4 and chain subscriptions in Phase 5. Do not bake values into textures. Memoize geometry, instance repeated props, use texture atlases and test for 60 fps on the laptop. Keep interaction and readable values ahead of decorative effects.
