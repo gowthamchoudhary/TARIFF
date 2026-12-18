@@ -75,6 +75,7 @@ async function read(c=rollup){
  const rows=await c.getMultipleAccountsInfo([...pdas,clock])
  const g=rows[8].data
  const nations=rows.slice(0,8).map(({data:d})=>({
+ bot:!d.subarray(40,72).some(Boolean),tariffs:[...d.subarray(73,81)],offers:[81,90,99].map(x=>[d[x],d.readUInt32LE(x+1),d.readUInt32LE(x+5)]),
  id:d[72],cash:Number(d.readBigUInt64LE(108)),goods:[0,1,2,3].map(i=>d.readUInt32LE(116+4*i)),
  pop:d.readUInt16LE(132),tech:d[134],shield:d[136],green:d[135],locked:[0,1,2].map(i=>d.readUInt32LE(82+i*9)),rate:d[75]}))
  const extra=g.length>=173?{
