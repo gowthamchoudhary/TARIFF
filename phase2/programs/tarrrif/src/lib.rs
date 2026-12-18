@@ -41,8 +41,29 @@ pub struct Nation {
     pub id: u8,
     pub state: State,
     pub alias: String,
+    pub session: Pubkey,
+    pub expires: i64,
 }
 
+impl Nation {
+    fn authorize(&self, key: Pubkey, now: i64) -> Result<()> {
+        require!(
+            self.owner != Pubkey::default()
+                && (key == self.owner
+                    || (key == self.session && key != Pubkey::default() && now < self.expires)),
+            Fault::Unauthorized
+        );
+        Ok(())
+    }
+    fn grant(&mut self, session: Pubkey, now: i64) {
+        self.session = session;
+        self.expires = if session == Pubkey::default() {
+            0
+        } else {
+            now + 3600
+        };
+    }
+}
 impl Game {
     fn trading(&self, now: i64) -> Result<()> {
         require!(self.phase == 1 && now < self.trade_end, Fault::Expired);
@@ -91,6 +112,28 @@ pub mod tarrrif {
                 ..Default::default()
             },
         )?;
+        Ok(())
+    }
+    pub fn claim(ctx: Context<Claim>, id: u8, alias: String, session: Pubkey) -> Result<()> {
+        let a = ctx.accounts;
+        require!(
+            a.game.phase == 0 && id < 8 && !alias.trim().is_empty() && alias.len() <= 32,
+            Fault::Invalid
+        );
+        let key = a.player.key();
+        let rows = [
+            &mut a.n0, &mut a.n1, &mut a.n2, &mut a.n3, &mut a.n4, &mut a.n5, &mut a.n6, &mut a.n7,
+        ];
+        require!(!rows.iter().any(|n| n.owner == key), Fault::Unauthorized);
+        let n = &mut *rows[id as usize];
+        require!(n.owner == Pubkey::default(), Fault::Unauthorized);
+        n.owner = key;
+        n.alias = alias;
+        n.grant(session, Clock::get()?.unix_timestamp);
+        Ok(())
+    }
+    pub fn session(ctx: Context<Session>, key: Pubkey) -> Result<()> {
+        ctx.accounts.nation.grant(key, Clock::get()?.unix_timestamp);
         Ok(())
     }
     pub fn configure(ctx: Context<Configure>, trade: u16, results: u16) -> Result<()> {
@@ -198,6 +241,8 @@ pub mod tarrrif {
     pub fn fill(ctx: Context<Fill>, slot: u8, max_tariff: u8) -> Result<()> {
         let a = ctx.accounts;
         a.game.trading(Clock::get()?.unix_timestamp)?;
+        a.seller
+            .authorize(a.owner.key(), Clock::get()?.unix_timestamp)?;
         let id = a.seller.id as usize;
         a.buyer
             .state
@@ -279,7 +324,7 @@ pub struct Join<'info> {
     pub player: Signer<'info>,
     #[account(has_one=host)]
     pub game: Account<'info, Game>,
-    #[account(init,payer=payer,space=192,seeds=[host.key().as_ref(),&[id]],bump)]
+    #[account(init,payer=payer,space=232,seeds=[host.key().as_ref(),&[id]],bump)]
     pub nation: Account<'info, Nation>,
     pub system_program: Program<'info, System>,
 }
@@ -300,12 +345,14 @@ pub struct Play<'info> {
     pub game: Account<'info, Game>,
     #[account(mut,has_one=game)]
     pub market: Account<'info, Market>,
-    #[account(mut,has_one=game,has_one=owner)]
+    #[account(mut,has_one=game)]
     pub nation: Account<'info, Nation>,
 }
 impl Play<'_> {
     fn check(&self) -> Result<()> {
         self.game.trading(Clock::get()?.unix_timestamp)?;
+        self.nation
+            .authorize(self.owner.key(), Clock::get()?.unix_timestamp)?;
         require!(self.nation.state.pop > 0, Fault::Invalid);
         Ok(())
     }
@@ -314,9 +361,9 @@ impl Play<'_> {
 pub struct Fill<'info> {
     pub owner: Signer<'info>,
     pub game: Account<'info, Game>,
-    #[account(mut,has_one=game,has_one=owner)]
+    #[account(mut,has_one=game)]
     pub seller: Account<'info, Nation>,
-    #[account(mut,has_one=game,constraint=buyer.id!=seller.id && buyer.owner!=owner.key())]
+    #[account(mut,has_one=game,constraint=buyer.id!=seller.id && buyer.owner!=seller.owner)]
     pub buyer: Account<'info, Nation>,
 }
 #[derive(Accounts)]
@@ -412,4 +459,59 @@ pub struct Announce<'info> {
     #[account(init_if_needed,payer=payer,space=40,seeds=[b"lobby",payer.key().as_ref()],bump)]
     pub directory: Account<'info, Directory>,
     pub system_program: Program<'info, System>,
+}
+
+#[derive(Accounts)]
+pub struct Session<'info> {
+    pub owner: Signer<'info>,
+    #[account(mut,has_one=owner)]
+    pub nation: Account<'info, Nation>,
+}
+#[derive(Accounts)]
+pub struct Claim<'info> {
+    pub player: Signer<'info>,
+    pub game: Account<'info, Game>,
+    #[account(mut,has_one=game,constraint=n0.id==0)]
+    pub n0: Box<Account<'info, Nation>>,
+    #[account(mut,has_one=game,constraint=n1.id==1)]
+    pub n1: Box<Account<'info, Nation>>,
+    #[account(mut,has_one=game,constraint=n2.id==2)]
+    pub n2: Box<Account<'info, Nation>>,
+    #[account(mut,has_one=game,constraint=n3.id==3)]
+    pub n3: Box<Account<'info, Nation>>,
+    #[account(mut,has_one=game,constraint=n4.id==4)]
+    pub n4: Box<Account<'info, Nation>>,
+    #[account(mut,has_one=game,constraint=n5.id==5)]
+    pub n5: Box<Account<'info, Nation>>,
+    #[account(mut,has_one=game,constraint=n6.id==6)]
+    pub n6: Box<Account<'info, Nation>>,
+    #[account(mut,has_one=game,constraint=n7.id==7)]
+    pub n7: Box<Account<'info, Nation>>,
+}
+
+#[cfg(test)]
+mod sessions {
+    use super::*;
+    #[test]
+    fn scoped_revocable_session() {
+        let owner = Pubkey::new_unique();
+        let session = Pubkey::new_unique();
+        let mut n = Nation {
+            game: Pubkey::new_unique(),
+            owner,
+            id: 0,
+            state: State::new(),
+            alias: "India".into(),
+            session: Pubkey::default(),
+            expires: 0,
+        };
+        assert!(n.authorize(session, 10).is_err());
+        n.grant(session, 10);
+        assert!(n.authorize(session, 3609).is_ok());
+        assert!(n.authorize(session, 3610).is_err());
+        assert!(n.authorize(Pubkey::new_unique(), 20).is_err());
+        n.grant(Pubkey::default(), 50);
+        assert!(n.authorize(session, 51).is_err());
+        assert!(n.authorize(owner, 9999).is_ok());
+    }
 }
