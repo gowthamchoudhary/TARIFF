@@ -17,7 +17,7 @@ await page.addInitScript(() => {
     return f(cb, ms, ...args);
   };
 });
-await page.goto("http://127.0.0.1:" + (process.env.PORT || 3094));
+await page.goto("http://127.0.0.1:" + (process.env.PORT || 3094) + "/?mock=1");
 const wait = (ms) => page.waitForTimeout(ms),
   shot = (name) => page.screenshot({ path: "shots/" + name + ".png" }),
   click = (text) => page.getByText(text, { exact: true }).first().click();
@@ -67,5 +67,6 @@ await wait(300);
 await page.getByText(/wins/).waitFor();
 await shot("winner");
 await browser.close();
+
 
 
