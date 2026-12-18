@@ -10,12 +10,12 @@ const rollup = new Connection('https://devnet-as.magicblock.app/','confirmed')
 import {appendFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
 const load = name=>Keypair.fromSecretKey(Uint8Array.from(json('target/deploy/'+name+'-keypair.json')))
-const host=load('match'), second=load('player2')
+const host=load(process.env.TARRRIF_MATCH || 'match'), second=load('player2')
 const ids=Array.from({length:10},(_,i)=>i)
 const pdas=ids.map(i=>PublicKey.findProgramAddressSync([host.publicKey.toBuffer(),Buffer.from([i])],programId)[0])
 const game=pdas[8],market=pdas[9]
 const validator=new PublicKey((await (await fetch(rollup.rpcEndpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'getIdentity'})})).json()).result.identity)
-const common={payer:payer.publicKey,host:host.publicKey,game,market,system_program:SystemProgram.programId,
+const common={program_identity:PublicKey.findProgramAddressSync([Buffer.from('identity')],programId)[0],payer:payer.publicKey,host:host.publicKey,game,market,system_program:SystemProgram.programId,
   magic_context:er.MAGIC_CONTEXT_ID,magic_program:er.MAGIC_PROGRAM_ID,
   ...Object.fromEntries(pdas.slice(0,8).map((p,i)=>['n'+i,p]))}
 const sleep=ms=>new Promise(r=>setTimeout(r,ms))
@@ -35,7 +35,7 @@ async function send(c,label,instructions,signers=[payer]){
  const sig=await c.sendTransaction(t,signers)
  const entry={label,rpc:c.rpcEndpoint,sig,game:game.toBase58()}
  console.log(label,sig)
- appendFileSync('transactions.jsonl',JSON.stringify(entry)+'\n')
+ appendFileSync(process.env.TARRRIF_RECEIPTS || 'transactions.jsonl',JSON.stringify(entry)+'\n')
  for(let i=0;i<90;i++){
  const {value:s}=await c.getSignatureStatus(sig)
  if(s?.err)throw Error(JSON.stringify(s.err))
@@ -76,8 +76,13 @@ async function read(c=rollup){
  const g=rows[8].data
  const nations=rows.slice(0,8).map(({data:d})=>({
  id:d[72],cash:Number(d.readBigUInt64LE(108)),goods:[0,1,2,3].map(i=>d.readUInt32LE(116+4*i)),
- pop:d.readUInt16LE(132),green:d[135],locked:[0,1,2].map(i=>d.readUInt32LE(82+i*9)),rate:d[75]}))
- return {round:g[40],phase:g[41],end:Number(g.readBigInt64LE(42)),results:Number(g.readBigInt64LE(50)),now:Number(rows[10].data.readBigInt64LE(32)),nations}
+ pop:d.readUInt16LE(132),tech:d[134],shield:d[136],green:d[135],locked:[0,1,2].map(i=>d.readUInt32LE(82+i*9)),rate:d[75]}))
+ const extra=g.length>=173?{
+ pending:g[58],ready:!!g[59],pairs:[Array.from(g.subarray(92,100)),Array.from(g.subarray(100,108))],
+ scores:ids.slice(0,8).map(i=>Number(g.readBigUInt64LE(108+8*i))),winner:g[172],
+ prices:[0,1,2,3].map(i=>rows[9].data.readUInt16LE(40+i*2))
+ }:{}
+ return {...extra,round:g[40],phase:g[41],end:Number(g.readBigInt64LE(42)),results:Number(g.readBigInt64LE(50)),now:Number(rows[10].data.readBigInt64LE(32)),nations}
 }
 async function play(){
  let s=await read()
@@ -119,6 +124,8 @@ async function play(){
  assert.equal(s.phase,2)
 }
 console.log('Game',game.toBase58(),'India',pdas[0].toBase58(),'USA',pdas[2].toBase58())
+export {setup,send,ix,read,base,rollup,payer,host,second,game,pdas,programId,idl,india,usa,fill,offer,sleep}
+if(!process.env.TARRRIF_MATCH){
 if(process.argv.includes('setup'))await setup()
 if(process.argv.includes('play'))await play()
 if(process.argv.includes('read'))console.log(JSON.stringify(await read()))
@@ -140,4 +147,5 @@ if(process.argv.includes('final')){
  const sim=await rollup.simulateTransaction(t,[payer])
  assert.equal(sim.value.err?.InstructionError?.[1]?.Custom,6004)
  console.log('Trading closed, results window elapsed',s.now,s.results)
+}
 }
