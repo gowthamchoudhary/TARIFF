@@ -545,3 +545,55 @@ fn climate_before_war_no_repairing() {
     assert_eq!((a[0].pop, a[1].pop, a[2].pop), (0, 65, 48));
     assert_eq!(a[1].goods[0], 2);
 }
+
+/// Eliminated seats cannot win. Equal scores retain the lowest living seat index.
+/// NONE represents simultaneous extinction.
+pub fn standings(rows: &[&mut State; 8], prices: [u16; 4]) -> ([u64; 8], u8) {
+    let mut scores = [0; 8];
+    let mut winner = NONE;
+    for (i, s) in rows.iter().enumerate() {
+        if s.pop == 0 {
+            continue;
+        }
+        scores[i] = s.score(prices);
+        if winner == NONE || scores[i] > scores[winner as usize] {
+            winner = i as u8
+        }
+    }
+    (scores, winner)
+}
+#[test]
+fn last_survivor_and_simultaneous_elimination() {
+    let mut a = [State::new(); 8];
+    for n in &mut a[..7] {
+        n.pop = 1;
+        n.goods = [10; 4]
+    }
+    a[0].cash = 5000;
+    a[7].levels[2] = 1;
+    for i in [0, 2, 4] {
+        a[i].levels[2] = 1
+    }
+    assert_eq!(
+        strike_round(&mut a.each_mut(), 2, [1, 0, 3, 2, 5, 4, 7, 6]).unwrap(),
+        4
+    );
+    assert_eq!(climate(&mut a.each_mut(), 35), 1);
+    assert_eq!(a[7].goods, [70; 4]);
+    assert_eq!(standings(&a.each_mut(), [50; 4]).1, 7);
+    assert_eq!(climate(&mut a.each_mut(), 100), 0);
+    assert_eq!(standings(&a.each_mut(), [50; 4]).1, NONE);
+}
+#[test]
+fn winner_uses_liquidation_not_spot() {
+    let mut a = [State::new(); 8];
+    a[1].goods[0] = 10;
+    a[2].levels[0] = 1;
+    a[2].cash = 900;
+    let (scores, w) = standings(&a.each_mut(), [50; 4]);
+    assert_eq!(scores[1], 1740);
+    assert_eq!(scores[2], 1900);
+    assert_eq!(w, 2);
+    a[3] = a[2];
+    assert_eq!(standings(&a.each_mut(), [50; 4]).1, 2);
+}
