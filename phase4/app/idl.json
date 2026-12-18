@@ -1,0 +1,1547 @@
+{
+  "address": "U277dpLfpudKVzniMYiGza15yfSnZAEsUmTV1HoKTCy",
+  "metadata": {
+    "name": "tarrrif",
+    "version": "0.1.0",
+    "spec": "0.1.0",
+    "description": "Created with Anchor"
+  },
+  "instructions": [
+    {
+      "name": "announce",
+      "discriminator": [
+        7,
+        30,
+        100,
+        250,
+        110,
+        253,
+        3,
+        149
+      ],
+      "accounts": [
+        {
+          "name": "payer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "host",
+          "signer": true
+        },
+        {
+          "name": "directory",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  108,
+                  111,
+                  98,
+                  98,
+                  121
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "payer"
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "claim",
+      "discriminator": [
+        62,
+        198,
+        214,
+        193,
+        213,
+        159,
+        108,
+        210
+      ],
+      "accounts": [
+        {
+          "name": "player",
+          "signer": true
+        },
+        {
+          "name": "game",
+          "relations": [
+            "n0",
+            "n1",
+            "n2",
+            "n3",
+            "n4",
+            "n5",
+            "n6",
+            "n7"
+          ]
+        },
+        {
+          "name": "n0",
+          "writable": true
+        },
+        {
+          "name": "n1",
+          "writable": true
+        },
+        {
+          "name": "n2",
+          "writable": true
+        },
+        {
+          "name": "n3",
+          "writable": true
+        },
+        {
+          "name": "n4",
+          "writable": true
+        },
+        {
+          "name": "n5",
+          "writable": true
+        },
+        {
+          "name": "n6",
+          "writable": true
+        },
+        {
+          "name": "n7",
+          "writable": true
+        }
+      ],
+      "args": [
+        {
+          "name": "id",
+          "type": "u8"
+        },
+        {
+          "name": "alias",
+          "type": "string"
+        },
+        {
+          "name": "session",
+          "type": "pubkey"
+        }
+      ]
+    },
+    {
+      "name": "configure",
+      "discriminator": [
+        245,
+        7,
+        108,
+        117,
+        95,
+        196,
+        54,
+        217
+      ],
+      "accounts": [
+        {
+          "name": "host",
+          "signer": true,
+          "relations": [
+            "game"
+          ]
+        },
+        {
+          "name": "game",
+          "writable": true
+        }
+      ],
+      "args": [
+        {
+          "name": "trade",
+          "type": "u16"
+        },
+        {
+          "name": "results",
+          "type": "u16"
+        }
+      ]
+    },
+    {
+      "name": "create",
+      "discriminator": [
+        24,
+        30,
+        200,
+        40,
+        5,
+        28,
+        7,
+        119
+      ],
+      "accounts": [
+        {
+          "name": "payer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "host",
+          "signer": true
+        },
+        {
+          "name": "game",
+          "writable": true
+        },
+        {
+          "name": "market",
+          "writable": true
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "delegate",
+      "discriminator": [
+        90,
+        147,
+        75,
+        178,
+        85,
+        88,
+        4,
+        137
+      ],
+      "accounts": [
+        {
+          "name": "payer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "host",
+          "signer": true
+        },
+        {
+          "name": "buffer_pda",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  98,
+                  117,
+                  102,
+                  102,
+                  101,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "pda"
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                6,
+                235,
+                238,
+                135,
+                10,
+                20,
+                203,
+                132,
+                237,
+                114,
+                32,
+                169,
+                214,
+                178,
+                65,
+                95,
+                255,
+                55,
+                152,
+                84,
+                91,
+                33,
+                49,
+                144,
+                108,
+                90,
+                89,
+                185,
+                94,
+                37,
+                102,
+                14
+              ]
+            }
+          }
+        },
+        {
+          "name": "delegation_record_pda",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  100,
+                  101,
+                  108,
+                  101,
+                  103,
+                  97,
+                  116,
+                  105,
+                  111,
+                  110
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "pda"
+              }
+            ],
+            "program": {
+              "kind": "account",
+              "path": "delegation_program"
+            }
+          }
+        },
+        {
+          "name": "delegation_metadata_pda",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  100,
+                  101,
+                  108,
+                  101,
+                  103,
+                  97,
+                  116,
+                  105,
+                  111,
+                  110,
+                  45,
+                  109,
+                  101,
+                  116,
+                  97,
+                  100,
+                  97,
+                  116,
+                  97
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "pda"
+              }
+            ],
+            "program": {
+              "kind": "account",
+              "path": "delegation_program"
+            }
+          }
+        },
+        {
+          "name": "pda",
+          "writable": true
+        },
+        {
+          "name": "owner_program",
+          "address": "U277dpLfpudKVzniMYiGza15yfSnZAEsUmTV1HoKTCy"
+        },
+        {
+          "name": "delegation_program",
+          "address": "DELeGGvXpWV2fqJUhqcF5ZSYMS4JTLjteaAMARRSaeSh"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "id",
+          "type": "u8"
+        }
+      ]
+    },
+    {
+      "name": "feed",
+      "discriminator": [
+        46,
+        213,
+        237,
+        176,
+        190,
+        113,
+        182,
+        94
+      ],
+      "accounts": [
+        {
+          "name": "owner",
+          "signer": true
+        },
+        {
+          "name": "game",
+          "relations": [
+            "market",
+            "nation"
+          ]
+        },
+        {
+          "name": "market",
+          "writable": true
+        },
+        {
+          "name": "nation",
+          "writable": true
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "fill",
+      "discriminator": [
+        168,
+        96,
+        183,
+        163,
+        92,
+        10,
+        40,
+        160
+      ],
+      "accounts": [
+        {
+          "name": "owner",
+          "signer": true
+        },
+        {
+          "name": "game",
+          "relations": [
+            "seller",
+            "buyer"
+          ]
+        },
+        {
+          "name": "seller",
+          "writable": true
+        },
+        {
+          "name": "buyer",
+          "writable": true
+        }
+      ],
+      "args": [
+        {
+          "name": "slot",
+          "type": "u8"
+        },
+        {
+          "name": "max_tariff",
+          "type": "u8"
+        }
+      ]
+    },
+    {
+      "name": "finish",
+      "discriminator": [
+        67,
+        74,
+        170,
+        132,
+        125,
+        233,
+        182,
+        37
+      ],
+      "accounts": [
+        {
+          "name": "market"
+        },
+        {
+          "name": "host",
+          "signer": true,
+          "relations": [
+            "game"
+          ]
+        },
+        {
+          "name": "game",
+          "writable": true,
+          "relations": [
+            "market",
+            "n0",
+            "n1",
+            "n2",
+            "n3",
+            "n4",
+            "n5",
+            "n6",
+            "n7"
+          ]
+        },
+        {
+          "name": "n0",
+          "writable": true
+        },
+        {
+          "name": "n1",
+          "writable": true
+        },
+        {
+          "name": "n2",
+          "writable": true
+        },
+        {
+          "name": "n3",
+          "writable": true
+        },
+        {
+          "name": "n4",
+          "writable": true
+        },
+        {
+          "name": "n5",
+          "writable": true
+        },
+        {
+          "name": "n6",
+          "writable": true
+        },
+        {
+          "name": "n7",
+          "writable": true
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "join",
+      "discriminator": [
+        206,
+        55,
+        2,
+        106,
+        113,
+        220,
+        17,
+        163
+      ],
+      "accounts": [
+        {
+          "name": "payer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "host",
+          "signer": true,
+          "relations": [
+            "game"
+          ]
+        },
+        {
+          "name": "player",
+          "signer": true
+        },
+        {
+          "name": "game"
+        },
+        {
+          "name": "nation",
+          "writable": true
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "id",
+          "type": "u8"
+        },
+        {
+          "name": "alias",
+          "type": "string"
+        },
+        {
+          "name": "bot",
+          "type": "bool"
+        }
+      ]
+    },
+    {
+      "name": "offer",
+      "discriminator": [
+        53,
+        204,
+        36,
+        90,
+        151,
+        6,
+        54,
+        231
+      ],
+      "accounts": [
+        {
+          "name": "owner",
+          "signer": true
+        },
+        {
+          "name": "game",
+          "relations": [
+            "market",
+            "nation"
+          ]
+        },
+        {
+          "name": "market",
+          "writable": true
+        },
+        {
+          "name": "nation",
+          "writable": true
+        }
+      ],
+      "args": [
+        {
+          "name": "good",
+          "type": "u8"
+        },
+        {
+          "name": "qty",
+          "type": "u32"
+        },
+        {
+          "name": "price",
+          "type": "u32"
+        }
+      ]
+    },
+    {
+      "name": "process_undelegation",
+      "discriminator": [
+        196,
+        28,
+        41,
+        206,
+        48,
+        37,
+        51,
+        167
+      ],
+      "accounts": [
+        {
+          "name": "base_account",
+          "writable": true
+        },
+        {
+          "name": "buffer",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  117,
+                  110,
+                  100,
+                  101,
+                  108,
+                  101,
+                  103,
+                  97,
+                  116,
+                  101,
+                  45,
+                  98,
+                  117,
+                  102,
+                  102,
+                  101,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "base_account"
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                181,
+                183,
+                0,
+                225,
+                242,
+                87,
+                58,
+                192,
+                204,
+                6,
+                34,
+                1,
+                52,
+                74,
+                207,
+                151,
+                184,
+                53,
+                6,
+                235,
+                140,
+                229,
+                25,
+                152,
+                204,
+                98,
+                126,
+                24,
+                147,
+                128,
+                167,
+                62
+              ]
+            }
+          }
+        },
+        {
+          "name": "payer",
+          "writable": true
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "account_seeds",
+          "type": {
+            "vec": "bytes"
+          }
+        }
+      ]
+    },
+    {
+      "name": "receive_pairs",
+      "discriminator": [
+        129,
+        23,
+        110,
+        251,
+        188,
+        195,
+        170,
+        130
+      ],
+      "accounts": [
+        {
+          "name": "vrf_program_identity",
+          "docs": [
+            "Scoped VRF identity PDA, bound to this program. Its presence as a signer proves",
+            "the callback was issued by the VRF program for this program."
+          ],
+          "signer": true,
+          "address": "HiSykzfxvT9AuAUjwSAztTfkNP51SfpWnHKh1F5Y3RJx"
+        },
+        {
+          "name": "game",
+          "writable": true
+        }
+      ],
+      "args": [
+        {
+          "name": "randomness",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
+        },
+        {
+          "name": "target",
+          "type": "u8"
+        }
+      ]
+    },
+    {
+      "name": "request_pairs",
+      "discriminator": [
+        185,
+        14,
+        122,
+        82,
+        228,
+        127,
+        166,
+        245
+      ],
+      "accounts": [
+        {
+          "name": "payer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "host",
+          "signer": true,
+          "relations": [
+            "game"
+          ]
+        },
+        {
+          "name": "game",
+          "writable": true
+        },
+        {
+          "name": "oracle_queue",
+          "writable": true,
+          "address": "5hBR571xnXppuCPveTrctfTU7tJLSN94nq7kv7FRK5Tc"
+        },
+        {
+          "name": "program_identity",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  105,
+                  100,
+                  101,
+                  110,
+                  116,
+                  105,
+                  116,
+                  121
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "vrf_program",
+          "address": "Vrf1RNUjXmQGjmQrQLvJHs9SNkvDJEsRVFPkfSQUwGz"
+        },
+        {
+          "name": "slot_hashes",
+          "address": "SysvarS1otHashes111111111111111111111111111"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "session",
+      "discriminator": [
+        223,
+        214,
+        18,
+        188,
+        216,
+        25,
+        16,
+        251
+      ],
+      "accounts": [
+        {
+          "name": "owner",
+          "signer": true,
+          "relations": [
+            "nation"
+          ]
+        },
+        {
+          "name": "nation",
+          "writable": true
+        }
+      ],
+      "args": [
+        {
+          "name": "key",
+          "type": "pubkey"
+        }
+      ]
+    },
+    {
+      "name": "settle",
+      "discriminator": [
+        175,
+        42,
+        185,
+        87,
+        144,
+        131,
+        102,
+        212
+      ],
+      "accounts": [
+        {
+          "name": "host",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "pda",
+          "writable": true
+        },
+        {
+          "name": "magic_program",
+          "address": "Magic11111111111111111111111111111111111111"
+        },
+        {
+          "name": "magic_context",
+          "writable": true,
+          "address": "MagicContext1111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "id",
+          "type": "u8"
+        }
+      ]
+    },
+    {
+      "name": "start",
+      "discriminator": [
+        62,
+        15,
+        117,
+        236,
+        47,
+        1,
+        89,
+        139
+      ],
+      "accounts": [
+        {
+          "name": "market"
+        },
+        {
+          "name": "host",
+          "signer": true,
+          "relations": [
+            "game"
+          ]
+        },
+        {
+          "name": "game",
+          "writable": true,
+          "relations": [
+            "market",
+            "n0",
+            "n1",
+            "n2",
+            "n3",
+            "n4",
+            "n5",
+            "n6",
+            "n7"
+          ]
+        },
+        {
+          "name": "n0",
+          "writable": true
+        },
+        {
+          "name": "n1",
+          "writable": true
+        },
+        {
+          "name": "n2",
+          "writable": true
+        },
+        {
+          "name": "n3",
+          "writable": true
+        },
+        {
+          "name": "n4",
+          "writable": true
+        },
+        {
+          "name": "n5",
+          "writable": true
+        },
+        {
+          "name": "n6",
+          "writable": true
+        },
+        {
+          "name": "n7",
+          "writable": true
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "strike",
+      "discriminator": [
+        59,
+        206,
+        138,
+        206,
+        74,
+        112,
+        3,
+        8
+      ],
+      "accounts": [
+        {
+          "name": "market"
+        },
+        {
+          "name": "host",
+          "signer": true,
+          "relations": [
+            "game"
+          ]
+        },
+        {
+          "name": "game",
+          "writable": true,
+          "relations": [
+            "market",
+            "n0",
+            "n1",
+            "n2",
+            "n3",
+            "n4",
+            "n5",
+            "n6",
+            "n7"
+          ]
+        },
+        {
+          "name": "n0",
+          "writable": true
+        },
+        {
+          "name": "n1",
+          "writable": true
+        },
+        {
+          "name": "n2",
+          "writable": true
+        },
+        {
+          "name": "n3",
+          "writable": true
+        },
+        {
+          "name": "n4",
+          "writable": true
+        },
+        {
+          "name": "n5",
+          "writable": true
+        },
+        {
+          "name": "n6",
+          "writable": true
+        },
+        {
+          "name": "n7",
+          "writable": true
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "tariff",
+      "discriminator": [
+        13,
+        134,
+        125,
+        152,
+        16,
+        239,
+        102,
+        36
+      ],
+      "accounts": [
+        {
+          "name": "owner",
+          "signer": true
+        },
+        {
+          "name": "game",
+          "relations": [
+            "market",
+            "nation"
+          ]
+        },
+        {
+          "name": "market",
+          "writable": true
+        },
+        {
+          "name": "nation",
+          "writable": true
+        }
+      ],
+      "args": [
+        {
+          "name": "rival",
+          "type": "u8"
+        },
+        {
+          "name": "rate",
+          "type": "u8"
+        }
+      ]
+    },
+    {
+      "name": "trade",
+      "discriminator": [
+        178,
+        144,
+        26,
+        216,
+        241,
+        187,
+        206,
+        130
+      ],
+      "accounts": [
+        {
+          "name": "owner",
+          "signer": true
+        },
+        {
+          "name": "game",
+          "relations": [
+            "market",
+            "nation"
+          ]
+        },
+        {
+          "name": "market",
+          "writable": true
+        },
+        {
+          "name": "nation",
+          "writable": true
+        }
+      ],
+      "args": [
+        {
+          "name": "good",
+          "type": "u8"
+        },
+        {
+          "name": "buy",
+          "type": "bool"
+        }
+      ]
+    },
+    {
+      "name": "upgrade",
+      "discriminator": [
+        239,
+        238,
+        57,
+        74,
+        205,
+        87,
+        165,
+        26
+      ],
+      "accounts": [
+        {
+          "name": "owner",
+          "signer": true
+        },
+        {
+          "name": "game",
+          "relations": [
+            "market",
+            "nation"
+          ]
+        },
+        {
+          "name": "market",
+          "writable": true
+        },
+        {
+          "name": "nation",
+          "writable": true
+        }
+      ],
+      "args": [
+        {
+          "name": "level",
+          "type": "u8"
+        }
+      ]
+    }
+  ],
+  "accounts": [
+    {
+      "name": "Directory",
+      "discriminator": [
+        145,
+        83,
+        165,
+        144,
+        183,
+        209,
+        7,
+        175
+      ]
+    },
+    {
+      "name": "Game",
+      "discriminator": [
+        27,
+        90,
+        166,
+        125,
+        74,
+        100,
+        121,
+        18
+      ]
+    },
+    {
+      "name": "Market",
+      "discriminator": [
+        219,
+        190,
+        213,
+        55,
+        0,
+        227,
+        198,
+        154
+      ]
+    },
+    {
+      "name": "Nation",
+      "discriminator": [
+        3,
+        57,
+        73,
+        252,
+        71,
+        101,
+        109,
+        205
+      ]
+    }
+  ],
+  "errors": [
+    {
+      "code": 6000,
+      "name": "Invalid"
+    },
+    {
+      "code": 6001,
+      "name": "Insufficient"
+    },
+    {
+      "code": 6002,
+      "name": "Limit"
+    },
+    {
+      "code": 6003,
+      "name": "TariffChanged"
+    },
+    {
+      "code": 6004,
+      "name": "Expired"
+    },
+    {
+      "code": 6005,
+      "name": "Unauthorized"
+    }
+  ],
+  "types": [
+    {
+      "name": "Directory",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "host",
+            "type": "pubkey"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Draw",
+      "docs": [
+        "A request transitions from empty to pending to ready exactly once per intermission."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "pending",
+            "type": "u8"
+          },
+          {
+            "name": "ready",
+            "type": "bool"
+          },
+          {
+            "name": "seed",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "Game",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "host",
+            "type": "pubkey"
+          },
+          {
+            "name": "round",
+            "type": "u8"
+          },
+          {
+            "name": "phase",
+            "type": "u8"
+          },
+          {
+            "name": "trade_end",
+            "type": "i64"
+          },
+          {
+            "name": "results_end",
+            "type": "i64"
+          },
+          {
+            "name": "draw",
+            "type": {
+              "defined": {
+                "name": "Draw"
+              }
+            }
+          },
+          {
+            "name": "pairs",
+            "type": {
+              "array": [
+                {
+                  "array": [
+                    "u8",
+                    8
+                  ]
+                },
+                2
+              ]
+            }
+          },
+          {
+            "name": "scores",
+            "type": {
+              "array": [
+                "u64",
+                8
+              ]
+            }
+          },
+          {
+            "name": "winner",
+            "type": "u8"
+          },
+          {
+            "name": "trade_seconds",
+            "type": "u16"
+          },
+          {
+            "name": "result_seconds",
+            "type": "u16"
+          },
+          {
+            "name": "damage",
+            "type": {
+              "array": [
+                "u16",
+                8
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "Market",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "game",
+            "type": "pubkey"
+          },
+          {
+            "name": "prices",
+            "type": {
+              "array": [
+                "u16",
+                4
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "Nation",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "game",
+            "type": "pubkey"
+          },
+          {
+            "name": "owner",
+            "type": "pubkey"
+          },
+          {
+            "name": "id",
+            "type": "u8"
+          },
+          {
+            "name": "state",
+            "type": {
+              "defined": {
+                "name": "State"
+              }
+            }
+          },
+          {
+            "name": "alias",
+            "type": "string"
+          },
+          {
+            "name": "session",
+            "type": "pubkey"
+          },
+          {
+            "name": "expires",
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Offer",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "good",
+            "type": "u8"
+          },
+          {
+            "name": "qty",
+            "type": "u32"
+          },
+          {
+            "name": "price",
+            "type": "u32"
+          }
+        ]
+      }
+    },
+    {
+      "name": "State",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "tariffs",
+            "type": {
+              "array": [
+                "u8",
+                8
+              ]
+            }
+          },
+          {
+            "name": "offers",
+            "type": {
+              "array": [
+                {
+                  "defined": {
+                    "name": "Offer"
+                  }
+                },
+                3
+              ]
+            }
+          },
+          {
+            "name": "cash",
+            "type": "u64"
+          },
+          {
+            "name": "goods",
+            "type": {
+              "array": [
+                "u32",
+                4
+              ]
+            }
+          },
+          {
+            "name": "pop",
+            "type": "u16"
+          },
+          {
+            "name": "levels",
+            "type": {
+              "array": [
+                "u8",
+                3
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

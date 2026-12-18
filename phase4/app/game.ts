@@ -23,8 +23,10 @@ export const coords = [
   [121, 23],
   [138, 37],
 ];
-export type Offer = { g: number; q: number; p: number };
+export type Offer = { slot?: number; g: number; q: number; p: number };
 type Nation = {
+  owner?: string;
+  bot?: boolean;
   alias: string;
   cash: number;
   pop: number;
@@ -34,6 +36,16 @@ type Nation = {
   offers: Offer[];
 };
 export type Snapshot = {
+  live?: boolean;
+  connected?: boolean;
+  playing?: boolean;
+  phase?: number;
+  transaction?: string;
+  stale?: boolean;
+  ws?: number;
+  tradeSeconds?: number;
+  resultSeconds?: number;
+  scores?: number[];
   n: Nation[];
   me: number;
   round: number;
@@ -61,11 +73,17 @@ export interface GameClient {
 }
 export function score(s: Snapshot, i: number) {
   const a = s.n[i];
+  if (s.scores) return s.scores[i];
+  if (!a.pop) return 0;
   return (
     a.cash +
     5 * a.pop +
     500 * a.lv[0] +
-    a.stock.reduce((v, q, g) => v + q * s.prices[g], 0)
+    a.stock.reduce((v, q, g) => {
+      const p = s.prices[g],
+        n = Math.min(q, Math.floor((p - 10) / 5));
+      return v + n * p - (5 * n * (n + 1)) / 2 + (q - n) * 10;
+    }, 0)
   );
 }
 export function ranking(s: Snapshot) {
