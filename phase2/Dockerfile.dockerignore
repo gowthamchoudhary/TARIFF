@@ -1,0 +1,11 @@
+**
+!phase2/
+!phase4/
+!phase4/app/
+!phase4/app/idl.json
+!phase2/package.json
+!phase2/package-lock.json
+!phase2/keeper.mjs
+!phase2/service.sh
+!phase2/bots.mjs
+!phase2/round.mjs

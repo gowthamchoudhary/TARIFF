@@ -1,17 +1,18 @@
 import {instructions,style} from './bots.mjs'
 import {Keypair,PublicKey} from '@solana/web3.js'
-import {writeFileSync,readFileSync,existsSync} from 'node:fs'
+import {writeFileSync,readFileSync,existsSync,renameSync} from 'node:fs'
 import {randomUUID} from 'node:crypto'
 const arg=(key,fallback)=>{const i=process.argv.indexOf('--'+key);return i<0?fallback:Number(process.argv[i+1])}
 const demo=process.argv.includes('--demo'),privateRun=process.argv.includes('--practice'),file=privateRun?'target/practice.json':'target/current-match.json'
 let config
+function save(){writeFileSync(file+'.tmp',JSON.stringify(config),{mode:0o600});renameSync(file+'.tmp',file)}
 if(process.argv[2]==='new'){
  const name='match-'+randomUUID()
  const trade=arg('trade',demo?60:120),results=arg('results',demo?15:60),min=arg('players',demo?1:2),wait=arg('wait',15)
  for(const [value,lo,hi] of [[trade,1,1800],[results,1,600],[min,1,8],[wait,0,3600]])if(!Number.isInteger(value)||value<lo||value>hi)throw Error('Invalid match settings')
  config={name,trade,results,min,wait,seed:arg('seed',Math.floor(Math.random()*24))}
  writeFileSync('target/deploy/'+name+'-keypair.json',JSON.stringify(Array.from(Keypair.generate().secretKey)),{flag:'wx',mode:0o600})
- writeFileSync(file,JSON.stringify(config))
+ save()
 }else if(process.argv[2]==='resume'&&existsSync(file))config=JSON.parse(readFileSync(file))
 else throw Error('Use new [--demo] [--trade 120 --results 60 --players 2 --wait 15] or resume')
 const {name,trade,results,min,wait,seed=0}=config
@@ -42,9 +43,9 @@ async function setup(){
  lengths.writeUInt16LE(trade);lengths.writeUInt16LE(results,2)
  await run('configure',[ix('configure',{},lengths)])
  if(!privateRun)await send(base,'announce',[ix('announce',{directory})],[payer,host])
- config.open=true;writeFileSync(file,JSON.stringify(config))
+ config.open=true;save()
 }
-if(!config.open)await setup()
+if(!config.open){if(await base.getBalance(payer.publicKey)<100000000)throw Error('Fund keeper with devnet SOL');await setup()}
 console.log('Lobby ready ?host='+host.publicKey.toBase58(),trade,results)
 let deadline,last=-1
 for(;;){
