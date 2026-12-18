@@ -53,7 +53,8 @@ async function profile(id) {
   });
   await page.addInitScript(
     (pub) => {
-      localStorage.setItem("tarrrif-tour", "1");
+      if (!location.search.includes("intro=1"))
+        localStorage.setItem("tarrrif-tour", "1");
       window.isPhantomInstalled = true;
       window.approvals = 0;
       window.phantom = {
@@ -83,6 +84,42 @@ async function profile(id) {
     [...key.publicKey.toBytes()],
   );
   await page.goto(url, { waitUntil: "domcontentloaded", timeout: 60000 });
+  if (process.argv.includes("prize")) {
+    await page.waitForSelector(".prize a[target]");
+    console.log(
+      "PRIZE",
+      await page.locator(".prize a[target]").getAttribute("href"),
+    );
+    await page.screenshot({ path: "proof/trophy.png" });
+    return;
+  }
+  if (process.argv.includes("quick")) {
+    await page.evaluate(() => localStorage.removeItem("tarrrif-tour"));
+    await page.goto(url + "?intro=1");
+    await page.waitForSelector(".tour");
+    await page.screenshot({ path: "proof/tour.png" });
+    await page.evaluate(() => (window.phantom.solana.network = "mainnet-beta"));
+    await page.locator(".quick").click();
+    await page.getByText(/Check your network/).waitFor();
+    assert.equal(await page.evaluate(() => window.approvals), 0);
+    await page.evaluate(() => (window.phantom.solana.network = "devnet"));
+    await page.locator(".quick").click();
+    await page.waitForSelector(".joined");
+    await page.getByText(/No devnet SOL/).waitFor();
+    assert.equal(await page.evaluate(() => window.approvals), 1);
+    await page.screenshot({ path: "proof/quick.png" });
+    console.log("QUICK joined");
+    await page.waitForSelector(".livebar", { timeout: 45000 });
+    await page.waitForTimeout(10000);
+    await page.screenshot({ path: "proof/bots.png" });
+    await page.waitForSelector(".prize a[target]", { timeout: 360000 });
+    console.log(
+      "AWARD",
+      await page.locator(".prize a[target]").getAttribute("href"),
+    );
+    await page.screenshot({ path: "proof/award.png" });
+    return;
+  }
   await page.waitForSelector(".join .seats button", { timeout: 35000 });
   const shot = (name) => page.screenshot({ path: "proof/" + name + ".png" });
   console.log(
