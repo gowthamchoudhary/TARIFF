@@ -53,6 +53,7 @@ async function profile(id) {
   });
   await page.addInitScript(
     (pub) => {
+      localStorage.setItem("tarrrif-tour", "1");
       window.isPhantomInstalled = true;
       window.approvals = 0;
       window.phantom = {
