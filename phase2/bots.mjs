@@ -3,6 +3,7 @@ export const style = (id, seed) => styles[(id + seed) % 3]
 
 // One decision per seat per beat. Only public state is used.
 export function plan(s, beat, seed) {
+  const quotes = [...s.prices]
   const orders = [],
     taken = new Set()
   for (let j = 0; j < 8; j++) {
@@ -65,11 +66,12 @@ export function plan(s, beat, seed) {
       if (goal === 0 ? n.pop >= 150 : [n.tech, n.green, n.shield][level] >= 3)
         continue
       const need = (goal ? 4 : 2) - n.goods[goal]
-      if (goal === 3 && need > 0 && s.prices[3] + 5 * (need - 1) > 100) continue
+      if (goal === 3 && need > 0 && quotes[3] + 5 * (need - 1) > 110) continue
       const cost = Array.from({ length: Math.max(0, need) }, (_, x) =>
-        Math.min(200, s.prices[goal] + 5 * x),
+        Math.min(200, quotes[goal] + 5 * x),
       ).reduce((a, b) => a + b, 0)
       if (cost > n.cash - (trader ? 30 : builder ? 0 : 300)) continue
+      quotes[goal] = Math.min(200, quotes[goal] + 5 * Math.max(0, need))
       for (let x = 0; x < need; x++) action('trade', goal, 1)
       if (goal) action('upgrade', level)
       else action('feed')
