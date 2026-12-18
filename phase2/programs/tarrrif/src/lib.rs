@@ -25,6 +25,9 @@ pub struct Game {
     pub pairs: [[u8; 8]; 2],
     pub scores: [u64; 8],
     pub winner: u8,
+    pub trade_seconds: u16,
+    pub result_seconds: u16,
+    pub damage: [u16; 8],
 }
 #[account]
 pub struct Market {
@@ -52,6 +55,8 @@ pub mod tarrrif {
     use super::*;
     pub fn create(ctx: Context<Create>) -> Result<()> {
         ctx.accounts.game.pairs = [[NONE; 8]; 2];
+        ctx.accounts.game.trade_seconds = 120;
+        ctx.accounts.game.result_seconds = 60;
         ctx.accounts.game.winner = NONE;
         ctx.accounts.game.host = ctx.accounts.host.key();
         ctx.accounts.market.game = ctx.accounts.game.key();
@@ -88,6 +93,20 @@ pub mod tarrrif {
         )?;
         Ok(())
     }
+    pub fn configure(ctx: Context<Configure>, trade: u16, results: u16) -> Result<()> {
+        let g = &mut ctx.accounts.game;
+        require!(
+            g.phase == 0 && trade > 0 && results > 0 && trade <= 1800 && results <= 600,
+            Fault::Invalid
+        );
+        g.trade_seconds = trade;
+        g.result_seconds = results;
+        Ok(())
+    }
+    pub fn announce(ctx: Context<Announce>) -> Result<()> {
+        ctx.accounts.directory.host = ctx.accounts.host.key();
+        Ok(())
+    }
     pub fn start(ctx: Context<Round>) -> Result<()> {
         let a = ctx.accounts;
         let now = Clock::get()?.unix_timestamp;
@@ -104,8 +123,9 @@ pub mod tarrrif {
         }
         a.game.round = next;
         a.game.phase = 1;
-        a.game.trade_end = now + 120;
-        a.game.results_end = now + 180;
+        a.game.damage = [0; 8];
+        a.game.trade_end = now + i64::from(a.game.trade_seconds);
+        a.game.results_end = a.game.trade_end + i64::from(a.game.result_seconds);
         for (i, n) in a.rows().into_iter().enumerate() {
             n.produce(i)?
         }
@@ -206,7 +226,10 @@ pub mod tarrrif {
         } else {
             a.game.pairs[(r - 2) as usize]
         };
+        let before = a.rows().map(|s| s.pop);
         let alive = strike_round(&mut a.rows(), r, pairs)?;
+        let after = a.rows().map(|s| s.pop);
+        a.game.damage = std::array::from_fn(|i| before[i].saturating_sub(after[i]));
         a.game.phase = 2;
         if alive <= 1 {
             a.finish_match()
@@ -241,7 +264,7 @@ pub struct Create<'info> {
     #[account(mut)]
     pub payer: Signer<'info>,
     pub host: Signer<'info>,
-    #[account(init,payer=payer,space=192,seeds=[host.key().as_ref(),&[8u8]],bump)]
+    #[account(init,payer=payer,space=224,seeds=[host.key().as_ref(),&[8u8]],bump)]
     pub game: Account<'info, Game>,
     #[account(init,payer=payer,space=48,seeds=[host.key().as_ref(),&[9u8]],bump)]
     pub market: Account<'info, Market>,
@@ -369,4 +392,24 @@ pub struct RequestPairs<'info> {
 pub struct ReceivePairs<'info> {
     #[account(mut)]
     pub game: Account<'info, Game>,
+}
+
+#[derive(Accounts)]
+pub struct Configure<'info> {
+    pub host: Signer<'info>,
+    #[account(mut,has_one=host)]
+    pub game: Account<'info, Game>,
+}
+#[account]
+pub struct Directory {
+    pub host: Pubkey,
+}
+#[derive(Accounts)]
+pub struct Announce<'info> {
+    #[account(mut)]
+    pub payer: Signer<'info>,
+    pub host: Signer<'info>,
+    #[account(init_if_needed,payer=payer,space=40,seeds=[b"lobby",payer.key().as_ref()],bump)]
+    pub directory: Account<'info, Directory>,
+    pub system_program: Program<'info, System>,
 }
