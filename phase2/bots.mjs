@@ -66,7 +66,8 @@ export function plan(s, beat, seed) {
       if (goal === 0 ? n.pop >= 150 : [n.tech, n.green, n.shield][level] >= 3)
         continue
       const need = (goal ? 4 : 2) - n.goods[goal]
-      if (goal === 3 && need > 0 && quotes[3] + 5 * (need - 1) > 110) continue
+      const bidLimit = goal === 1 ? 160 : goal === 3 ? 100 : Infinity
+      if (need > 0 && quotes[goal] + 5 * (need - 1) > bidLimit) continue
       const cost = Array.from({ length: Math.max(0, need) }, (_, x) =>
         Math.min(200, quotes[goal] + 5 * x),
       ).reduce((a, b) => a + b, 0)

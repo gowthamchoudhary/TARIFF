@@ -61,15 +61,23 @@ test('rotate styles and respect the market bid cap', () => {
     [0, 1, 2].map((seed) => style(0, seed)),
     ['Builder', 'Trader', 'Hoarder'],
   )
-  s.prices[3] = 100
+  s.prices[3] = 90
   assert(!plan(s, 6, 0).some(([, a, g]) => a === 'trade' && g === 3))
-  s.prices[3] = 95
+  s.prices[3] = 85
   assert(plan(s, 6, 0).some(([, a, g]) => a === 'trade' && g === 3))
 })
 test('multiple bot bids account for earlier buys in the same window', () => {
   const s = game()
-  s.prices[3] = 95
+  s.prices[3] = 85
   const buys = plan(s, 6, 0).filter(([,k,g])=>k==='trade' && g===3)
   assert.equal(buys.length,4)
-  assert.equal(s.prices[3],95)
+  assert.equal(s.prices[3],85)
+})
+test('Green upgrade checks the price of the fourth unit', () => {
+  const s=game()
+  s.nations.slice(1).forEach(n=>{n.bot=false})
+  s.prices[1]=150
+  assert(!plan(s,3,0).some(([id])=>id===0))
+  s.prices[1]=145
+  assert(plan(s,3,0).some(([id,k])=>id===0&&k==='upgrade'))
 })
