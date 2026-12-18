@@ -33,9 +33,9 @@ function u32(v: number) {
   b.writeUInt32LE(v);
   return [...b];
 }
-export async function lookup() {
+export async function lookup(current = false) {
   const query = new URLSearchParams(location.search).get("host");
-  if (query) return new PublicKey(query);
+  if (!current && query) return new PublicKey(query);
   const c = new Connection("https://api.devnet.solana.com", "confirmed");
   const row = await c.getAccountInfo(directory);
   if (!row?.owner.equals(program))
@@ -63,7 +63,7 @@ export class LiveGameClient implements GameClient {
   private lastGood = 0;
   private wsCount = 0;
   private seq = 0;
-  constructor(host: PublicKey) {
+  constructor(readonly host: PublicKey) {
     this.addresses = Array.from(
       { length: 10 },
       (_, i) =>

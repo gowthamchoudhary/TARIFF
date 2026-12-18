@@ -1,6 +1,6 @@
 "use client";
 import { Welcome } from "./lobby";
-import { LiveGameClient, txLink } from "./live";
+import { LiveGameClient, lookup, txLink } from "./live";
 import "./lobby.css";
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
@@ -180,6 +180,29 @@ export default function Page() {
     <Welcome play={(live) => <Game client={live} />} />
   );
 }
+function NextLobby({ client }: { client: LiveGameClient }) {
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    let disposed = false,
+      timer: ReturnType<typeof setTimeout>;
+    async function check() {
+      const host = await lookup(true).catch(() => null);
+      if (disposed) return;
+      if (host && !host.equals(client.host)) setReady(true);
+      else timer = setTimeout(check, 10000);
+    }
+    void check();
+    return () => {
+      disposed = true;
+      clearTimeout(timer);
+    };
+  }, [client]);
+  return ready ? (
+    <a href="/">Next match</a>
+  ) : (
+    <small role="status">Preparing next lobby…</small>
+  );
+}
 function Prize({ client, bot }: { client: LiveGameClient; bot: boolean }) {
   const [link, setLink] = useState<string>();
   const [slow, setSlow] = useState(false);
@@ -220,7 +243,7 @@ function Prize({ client, bot }: { client: LiveGameClient; bot: boolean }) {
           {bot ? "Bot prize · Keeper wallet" : "Winner’s wallet · Devnet"}
         </small>
       </div>
-      <a href="/">New lobby</a>
+      <NextLobby client={client} />
     </div>
   );
 }
@@ -639,6 +662,9 @@ function Game({ client }: { client: GameClient }) {
                   client instanceof LiveGameClient && (
                     <Prize client={client} bot={!!s.n[winner]?.bot} />
                   )}
+                {winner === 255 && client instanceof LiveGameClient && (
+                  <NextLobby client={client} />
+                )}
                 {ranking(s).map((j, k) => (
                   <button
                     className="order"
