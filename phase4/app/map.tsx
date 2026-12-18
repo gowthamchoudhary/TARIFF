@@ -282,7 +282,11 @@ export default function MapView({
   const px = (i: number) => ox + pos[i][0] * k,
     py = (i: number) => oy + pos[i][1] * k;
   const war = s.round !== 1,
-    alarm = s.time <= 70 && s.time >= 57;
+    alarm = s.live
+      ? s.phase === 1
+        ? s.time <= 70
+        : s.phase === 2 && s.time >= (s.resultSeconds ?? 60) - 3
+      : s.time <= 70 && s.time >= 57;
   const arc = s.arc;
   useEffect(() => {
     if (arc)
@@ -293,7 +297,14 @@ export default function MapView({
   return (
     <div
       ref={root}
-      className={"map " + (s.time === 60 && war ? "shake" : "")}
+      className={
+        "map " +
+        ((s.live
+          ? s.phase === 2 && s.time === s.resultSeconds
+          : s.time === 60) && war
+          ? "shake"
+          : "")
+      }
       onWheel={(e) => {
         cancelAnimationFrame(anim.current);
         zoom(Math.exp(-e.deltaY * 0.0015), e.clientX, e.clientY);
@@ -507,7 +518,7 @@ export default function MapView({
                 <i style={{ width: (a.pop / 150) * 100 + "%" }} />
               </span>
             </button>
-            {s.damage && s.time >= 56 && (
+            {s.damage && s.time >= (s.resultSeconds ?? 60) - 4 && (
               <b className="damage">−{s.damage[i]}</b>
             )}
           </div>

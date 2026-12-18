@@ -1,0 +1,231 @@
+﻿.lobby,
+.waiting {
+  display: grid;
+  place-items: center;
+  overflow: auto;
+  background: radial-gradient(ellipse at top, #46d6de, #0b82b6 70%);
+}
+.veil {
+  position: absolute;
+  inset: 0;
+  background: #00345054;
+  backdrop-filter: blur(2px);
+  pointer-events: none;
+  z-index: 3;
+}
+.lobbybox {
+  z-index: 5;
+  width: min(520px, 94vw);
+  padding: 18px 0;
+  position: relative;
+}
+.word {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  color: #ffda4e;
+  font: clamp(38px, 7vh, 68px) var(--title);
+  -webkit-text-stroke: 7px #542715;
+  paint-order: stroke fill;
+  text-shadow:
+    0 5px #ad5426,
+    0 8px #46220f;
+  transform: rotate(-3deg);
+  margin: 0 0 24px;
+}
+.join {
+  padding: 0 16px 14px;
+}
+.join .ribbon {
+  width: calc(100% + 44px);
+  margin: -6px -22px 10px;
+  padding: 13px 18px;
+}
+.join .ribbon a {
+  font: 900 12px Nunito;
+  color: #ffea98;
+}
+.joininfo,
+.join footer,
+.join .primary,
+.seats button {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.joininfo {
+  color: #79583a;
+  font-size: 14px;
+}
+.joininfo span {
+  flex: 1;
+}
+.join input {
+  width: 65%;
+}
+.seats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 14px 0;
+}
+.seats button {
+  border: 2px solid #e2be76;
+  border-radius: 13px;
+  padding: 9px 11px;
+  background: #fff9e5;
+  text-align: left;
+  line-height: 1.2;
+}
+.seats button.chosen {
+  background: #fff2aa;
+  border-color: #159681;
+  box-shadow: 0 0 0 2px #159681;
+}
+.seats button:disabled {
+  opacity: 0.72;
+}
+.seats button svg {
+  margin-left: auto;
+}
+.seats small {
+  display: block;
+  color: #866345;
+  font-size: 12px;
+  max-width: 116px;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.join .primary {
+  justify-content: center;
+}
+.join p {
+  font-size: 13px;
+  text-align: center;
+  padding: 6px 12px;
+}
+.join p[role="alert"] {
+  color: #a1221d;
+  overflow-wrap: anywhere;
+}
+.join footer {
+  justify-content: space-between;
+  border-top: 1px solid #dec39b;
+  margin-top: 8px;
+  padding-top: 10px;
+}
+.join a,
+.join footer button,
+.waiting a {
+  color: #067a7a;
+  font-size: 14px;
+}
+.joined {
+  font: 20px var(--title);
+  color: #067767;
+  text-align: center;
+}
+.waiting .paper {
+  max-width: 430px;
+  padding: 22px;
+  text-align: center;
+}
+.waiting h1 {
+  font: 34px var(--title);
+}
+.waiting p {
+  margin: 14px 0;
+  overflow-wrap: anywhere;
+}
+.livebar {
+  position: absolute;
+  bottom: 24px;
+  left: 16px;
+  z-index: 7;
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+  max-width: 255px;
+  font-size: 12px;
+}
+.livebar a,
+.livebar button {
+  border-radius: 15px;
+  color: #fff;
+  background: #084969ed;
+  padding: 6px 10px;
+}
+.livebar a:first-child {
+  background: #076748;
+}
+.livebar a:nth-child(2) {
+  color: #ffe8a1;
+}
+.livebar button {
+  font-size: 11px;
+}
+.livebar aside {
+  position: static;
+  font-size: 13px;
+  color: white;
+  background: #762e1e;
+  padding: 6px;
+}
+.join .ribbon span {
+  flex: 1;
+}
+.join .primary:disabled {
+  opacity: 0.58;
+}
+.lobby .map {
+  position: fixed;
+}
+.lobby .marker {
+  pointer-events: none;
+}
+.lobby .veil {
+  position: fixed;
+}
+@media (max-width: 1100px) {
+  .livebar {
+    bottom: 115px;
+    max-width: 165px;
+  }
+}
+@media (max-width: 600px) {
+  .join .ribbon {
+    font-size: 19px;
+  }
+  .join {
+    padding-inline: 10px;
+  }
+  .join .ribbon {
+    width: calc(100% + 28px);
+    margin-inline: -14px;
+  }
+  .seats button {
+    font-size: 13px;
+    padding: 9px 5px;
+    gap: 5px;
+  }
+  .seats button svg {
+    width: 16px;
+  }
+  .seats small {
+    max-width: 82px;
+  }
+  .joininfo {
+    font-size: 12px;
+  }
+  .livebar {
+    bottom: 97px;
+    max-width: 80%;
+    left: 10px;
+  }
+  .livebar a,
+  .livebar button {
+    padding: 4px 6px;
+    font-size: 10px;
+  }
+}
