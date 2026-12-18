@@ -23,6 +23,8 @@ pub struct Game {
     pub results_end: i64,
     pub draw: Draw,
     pub pairs: [[u8; 8]; 2],
+    pub scores: [u64; 8],
+    pub winner: u8,
 }
 #[account]
 pub struct Market {
@@ -50,6 +52,7 @@ pub mod tarrrif {
     use super::*;
     pub fn create(ctx: Context<Create>) -> Result<()> {
         ctx.accounts.game.pairs = [[NONE; 8]; 2];
+        ctx.accounts.game.winner = NONE;
         ctx.accounts.game.host = ctx.accounts.host.key();
         ctx.accounts.market.game = ctx.accounts.game.key();
         ctx.accounts.market.prices = [50; 4];
@@ -204,7 +207,21 @@ pub mod tarrrif {
             a.game.pairs[(r - 2) as usize]
         };
         let alive = strike_round(&mut a.rows(), r, pairs)?;
-        a.game.phase = if alive <= 1 { 3 } else { 2 };
+        a.game.phase = 2;
+        if alive <= 1 {
+            a.finish_match()
+        }
+        Ok(())
+    }
+    pub fn finish(ctx: Context<Round>) -> Result<()> {
+        let a = ctx.accounts;
+        require!(
+            a.game.phase == 2
+                && a.game.round == 3
+                && Clock::get()?.unix_timestamp >= a.game.results_end,
+            Fault::Expired
+        );
+        a.finish_match();
         Ok(())
     }
     pub fn settle(ctx: Context<Settle>, id: u8) -> Result<()> {
@@ -281,6 +298,8 @@ pub struct Fill<'info> {
 }
 #[derive(Accounts)]
 pub struct Round<'info> {
+    #[account(has_one=game)]
+    pub market: Account<'info, Market>,
     pub host: Signer<'info>,
     #[account(mut,has_one=host)]
     pub game: Account<'info, Game>,
@@ -302,6 +321,14 @@ pub struct Round<'info> {
     pub n7: Box<Account<'info, Nation>>,
 }
 impl Round<'_> {
+    fn finish_match(&mut self) {
+        let prices = self.market.prices;
+        let (scores, winner) = standings(&self.rows(), prices);
+        self.game.scores = scores;
+        self.game.winner = winner;
+        self.game.phase = 3;
+        msg!("Winner seat {} scores {:?}", winner, scores);
+    }
     fn rows(&mut self) -> [&mut State; 8] {
         [
             &mut self.n0.state,
