@@ -4,7 +4,18 @@ use rules::*;
 use std::io::{stdin, BufRead};
 fn main() {
     let mut input = stdin().lock().lines();
-    for seed in 0..10u8 {
+    let mut rng: u64 = std::env::args().nth(1).unwrap().parse().unwrap();
+    let count: usize = std::env::args().nth(2).unwrap().parse().unwrap();
+    // Reproducible SplitMix64 draws for simulation only.
+    let mut draw = || {
+        rng = rng.wrapping_add(0x9e3779b97f4a7c15);
+        let mut z = rng;
+        z = (z ^ (z >> 30)).wrapping_mul(0xbf58476d1ce4e5b9);
+        z = (z ^ (z >> 27)).wrapping_mul(0x94d049bb133111eb);
+        z ^ (z >> 31)
+    };
+    for _ in 0..count {
+        println!("{}", draw() % 24);
         let mut ns = [State::new(); 8];
         let mut prices = [50; 4];
         for round in 1..=3 {
@@ -75,22 +86,19 @@ fn main() {
             } else {
                 let mut d = Draw::default();
                 d.request(round - 1, 2).unwrap();
-                d.fulfill(
-                    round - 1,
-                    2,
-                    round,
-                    std::array::from_fn(|x| {
-                        seed.wrapping_mul(71)
-                            .wrapping_add(round * 43)
-                            .wrapping_add(x as u8 * 7)
-                    }),
-                )
-                .unwrap();
+                d.fulfill(round - 1, 2, round, std::array::from_fn(|_| draw() as u8))
+                    .unwrap();
                 d.opponents(round, ns.map(|n| n.pop > 0)).unwrap()
             };
             strike_round(&mut ns.each_mut(), round, pairs).unwrap();
         }
         let (scores, w) = standings(&ns.each_mut(), prices);
-        println!("{} {} {:?}", w, scores[w as usize], ns.map(|n| n.pop));
+        println!(
+            "{} {:?} {:?} {:?}",
+            w,
+            scores,
+            ns.map(|n| n.pop),
+            ns.map(|n| n.levels[1] + n.levels[2])
+        );
     }
 }
