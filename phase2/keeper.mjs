@@ -1,3 +1,4 @@
+import {award} from './trophy.mjs'
 import {instructions,style} from './bots.mjs'
 import {Keypair,PublicKey} from '@solana/web3.js'
 import {writeFileSync,readFileSync,existsSync,renameSync} from 'node:fs'
@@ -87,7 +88,7 @@ for(;;){
  console.log('Winner',s.winner,s.scores)
  const [b,r]=await Promise.all([base,rollup].map(c=>c.getMultipleAccountsInfo(pdas)))
  const pending=[0,1,2,3,4,5,6,7,9,8].filter(i=>!b[i].data.equals(r[i].data))
- if(!pending.length){console.log('Verified settlement',game.toBase58());break}
+ if(!pending.length){console.log('Verified settlement',game.toBase58());await award({base,payer,game,pdas,send});break}
  for(const i of pending)await run('settle '+i,[ix('settle',{pda:pdas[i]},[i])],[host])
  await sleep(10000)
  }
