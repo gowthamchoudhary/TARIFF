@@ -77,14 +77,23 @@ function Lobby({
     s.connected && client.wallet.publicKey?.toBase58() === s.n[s.me].owner;
   const joined = !!s.playing && mine;
   const count = s.n.filter((n) => !n.bot).length;
-  async function action() {
+  const [notice,notify]=useState("")
+  async function action(quick=false) {
     B(true);
     E("");
     try {
-      if (!s.connected) await client.connect();
-      else await client.claim(seat, alias);
+      if (!s.connected) await client.connect()
+      notify(await client.walletCheck())
+      if(quick&&!mine){
+        const free=seat>=0&&s.n[seat].bot?seat:s.n.findIndex(n=>n.bot)
+        if(free<0||s.phase)throw Error("Lobby is full or already playing. Try the next lobby.")
+        const name=alias.trim()||"Captain "+client.wallet.publicKey!.toBase58().slice(0,4)
+        S(free);A(name)
+        await client.claim(free,name)
+      } else if(s.connected) await client.claim(seat,alias)
     } catch (e) {
-      E((e as Error).message);
+      const msg=(e as Error).message
+      E(/wrong network|cluster|mainnet|blockhash not found/i.test(msg)?"Check your network. Switch Phantom to Solana Devnet and try again.":/insufficient (funds|lamports)/i.test(msg)?"Insufficient devnet SOL. Use the faucet and retry.":msg)
     } finally {
       B(false);
     }
@@ -171,7 +180,7 @@ function Lobby({
                     !mine &&
                     (seat < 0 || !s.n[seat]?.bot || !alias.trim() || !!s.phase))
                 }
-                onClick={action}
+                onClick={()=>void action()}
               >
                 <Wallet size={20} />
                 {busy
@@ -190,6 +199,8 @@ function Lobby({
               </p>
             </>
           )}
+          {notice&&<p role="status">{notice}</p>}
+          {(notice||error)&&<a href="https://faucet.solana.com/" target="_blank" rel="noreferrer">Devnet faucet ↗</a>}
           {s.transaction && (
             <a target="_blank" href={txLink(s.transaction)} rel="noreferrer">
               View transaction ↗
