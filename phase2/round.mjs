@@ -2,7 +2,7 @@ import {readFileSync} from 'node:fs'
 import {Connection, Keypair, PublicKey, SystemProgram, Transaction, TransactionInstruction} from '@solana/web3.js'
 import * as er from '@magicblock-labs/ephemeral-rollups-sdk'
 const json = path => JSON.parse(readFileSync(path,'utf8'))
-const idl = json('target/idl/tarrrif.json')
+const idl = json(process.env.TARRRIF_IDL || '../phase4/app/idl.json')
 const programId = new PublicKey(idl.address)
 const payer = Keypair.fromSecretKey(Uint8Array.from(json(process.env.ANCHOR_WALLET)))
 const base = new Connection('https://api.devnet.solana.com','confirmed')
