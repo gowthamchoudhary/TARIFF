@@ -46,6 +46,13 @@ pub struct Nation {
 }
 
 impl Nation {
+    fn actor(&self, key: Pubkey, now: i64, host: Pubkey) -> Result<()> {
+        if self.owner == Pubkey::default() {
+            require!(key == host && host != Pubkey::default(), Fault::Unauthorized);
+            return Ok(());
+        }
+        self.authorize(key, now)
+    }
     fn authorize(&self, key: Pubkey, now: i64) -> Result<()> {
         require!(
             self.owner != Pubkey::default()
@@ -242,7 +249,7 @@ pub mod tarrrif {
         let a = ctx.accounts;
         a.game.trading(Clock::get()?.unix_timestamp)?;
         a.seller
-            .authorize(a.owner.key(), Clock::get()?.unix_timestamp)?;
+            .actor(a.owner.key(), Clock::get()?.unix_timestamp, a.game.host)?;
         let id = a.seller.id as usize;
         a.buyer
             .state
@@ -352,7 +359,7 @@ impl Play<'_> {
     fn check(&self) -> Result<()> {
         self.game.trading(Clock::get()?.unix_timestamp)?;
         self.nation
-            .authorize(self.owner.key(), Clock::get()?.unix_timestamp)?;
+            .actor(self.owner.key(), Clock::get()?.unix_timestamp, self.game.host)?;
         require!(self.nation.state.pop > 0, Fault::Invalid);
         Ok(())
     }
@@ -363,7 +370,7 @@ pub struct Fill<'info> {
     pub game: Account<'info, Game>,
     #[account(mut,has_one=game)]
     pub seller: Account<'info, Nation>,
-    #[account(mut,has_one=game,constraint=buyer.id!=seller.id && buyer.owner!=seller.owner)]
+    #[account(mut,has_one=game,constraint=buyer.id!=seller.id && (buyer.owner==Pubkey::default() || buyer.owner!=seller.owner))]
     pub buyer: Account<'info, Nation>,
 }
 #[derive(Accounts)]
@@ -513,5 +520,10 @@ mod sessions {
         n.grant(Pubkey::default(), 50);
         assert!(n.authorize(session, 51).is_err());
         assert!(n.authorize(owner, 9999).is_ok());
+        let host = Pubkey::new_unique();
+        assert!(n.actor(host, 10, host).is_err());
+        n.owner = Pubkey::default();
+        assert!(n.actor(host, 10, host).is_ok());
+        assert!(n.actor(owner, 10, host).is_err());
     }
 }
