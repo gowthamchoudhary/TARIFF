@@ -2,6 +2,14 @@ use anchor_lang::prelude::*;
 use ephemeral_rollups_sdk::anchor::{commit, delegate, ephemeral};
 use ephemeral_rollups_sdk::cpi::DelegateConfig;
 use ephemeral_rollups_sdk::ephem::MagicIntentBundleBuilder;
+use ephemeral_rollups_sdk::{
+    anchor::{vrf, vrf_callback},
+    vrf::{
+        consts::{program_identity_pubkey, DEFAULT_EPHEMERAL_QUEUE},
+        instructions::{create_request_randomness_ix_const, RequestRandomnessParams},
+        types::SerializableAccountMeta,
+    },
+};
 pub mod rules;
 use rules::*;
 declare_id!("U277dpLfpudKVzniMYiGza15yfSnZAEsUmTV1HoKTCy");
@@ -13,6 +21,8 @@ pub struct Game {
     pub phase: u8,
     pub trade_end: i64,
     pub results_end: i64,
+    pub draw: Draw,
+    pub pairs: [[u8; 8]; 2],
 }
 #[account]
 pub struct Market {
@@ -39,6 +49,7 @@ impl Game {
 pub mod tarrrif {
     use super::*;
     pub fn create(ctx: Context<Create>) -> Result<()> {
+        ctx.accounts.game.pairs = [[NONE; 8]; 2];
         ctx.accounts.game.host = ctx.accounts.host.key();
         ctx.accounts.market.game = ctx.accounts.game.key();
         ctx.accounts.market.prices = [50; 4];
@@ -86,6 +97,45 @@ pub mod tarrrif {
             n.produce(i)?;
         }
         msg!("Round 1: Climate 20");
+        Ok(())
+    }
+    pub fn request_pairs(ctx: Context<RequestPairs>) -> Result<()> {
+        let g = &mut ctx.accounts.game;
+        let (round, phase) = (g.round, g.phase);
+        g.draw.request(round, phase)?;
+        let target = g.draw.pending;
+        let mut seed = g.key().to_bytes();
+        seed[31] ^= target;
+        const SIGNER: Pubkey = program_identity_pubkey(&crate::ID);
+        let params = RequestRandomnessParams {
+            payer: ctx.accounts.payer.key(),
+            oracle_queue: ctx.accounts.oracle_queue.key(),
+            callback_program_id: crate::ID,
+            callback_discriminator: instruction::ReceivePairs::DISCRIMINATOR.to_vec(),
+            caller_seed: seed,
+            accounts_metas: Some(vec![SerializableAccountMeta {
+                pubkey: g.key(),
+                is_signer: false,
+                is_writable: true,
+            }]),
+            callback_args: Some(vec![target]),
+            ..Default::default()
+        };
+        let ix = create_request_randomness_ix_const(params, SIGNER);
+        ctx.accounts
+            .invoke_signed_vrf(&ctx.accounts.payer.to_account_info(), &ix)?;
+        msg!("Requested war draw for round {}", target);
+        Ok(())
+    }
+    pub fn receive_pairs(
+        ctx: Context<ReceivePairs>,
+        randomness: [u8; 32],
+        target: u8,
+    ) -> Result<()> {
+        let g = &mut ctx.accounts.game;
+        let (round, phase) = (g.round, g.phase);
+        g.draw.fulfill(round, phase, target, randomness)?;
+        msg!("VRF ready for round {}", target);
         Ok(())
     }
     pub fn trade(ctx: Context<Play>, good: u8, buy: bool) -> Result<()> {
@@ -154,7 +204,7 @@ pub struct Create<'info> {
     #[account(mut)]
     pub payer: Signer<'info>,
     pub host: Signer<'info>,
-    #[account(init,payer=payer,space=64,seeds=[host.key().as_ref(),&[8u8]],bump)]
+    #[account(init,payer=payer,space=192,seeds=[host.key().as_ref(),&[8u8]],bump)]
     pub game: Account<'info, Game>,
     #[account(init,payer=payer,space=48,seeds=[host.key().as_ref(),&[9u8]],bump)]
     pub market: Account<'info, Market>,
@@ -254,4 +304,22 @@ pub struct Settle<'info> {
     /// CHECK: Only the match host can commit this match's own accounts.
     #[account(mut,seeds=[host.key().as_ref(),&[id]],bump,owner=crate::ID)]
     pub pda: UncheckedAccount<'info>,
+}
+#[vrf]
+#[derive(Accounts)]
+pub struct RequestPairs<'info> {
+    #[account(mut)]
+    pub payer: Signer<'info>,
+    pub host: Signer<'info>,
+    #[account(mut,has_one=host)]
+    pub game: Account<'info, Game>,
+    /// CHECK: Only the SDK's ephemeral oracle queue is allowed.
+    #[account(mut,address=DEFAULT_EPHEMERAL_QUEUE)]
+    pub oracle_queue: UncheckedAccount<'info>,
+}
+#[vrf_callback]
+#[derive(Accounts)]
+pub struct ReceivePairs<'info> {
+    #[account(mut)]
+    pub game: Account<'info, Game>,
 }
