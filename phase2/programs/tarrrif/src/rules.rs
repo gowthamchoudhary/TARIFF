@@ -241,7 +241,7 @@ impl State {
                 .zip(prices)
                 .map(|(&q, p)| liquidation(q, p))
                 .sum::<u64>()
-            + 500 * self.levels[0] as u64
+            + 350 * self.levels[0] as u64
             + 5 * self.pop as u64
     }
 }
@@ -297,7 +297,7 @@ fn upgrades() {
         }
         assert!(s.upgrade(i).is_err())
     }
-    assert_eq!(s.score([50; 4]), 3000);
+    assert_eq!(s.score([50; 4]), 2550);
     assert_eq!(s.goods, [0; 4])
 }
 #[test]
@@ -510,13 +510,13 @@ pub fn strike_round(
             }
         }
         3 => {
-            if climate(rows, 35) <= 1 {
+            if climate(rows, 50) <= 1 {
                 return Ok(rows.iter().filter(|s| s.pop > 0).count());
             }
         }
         _ => return Err(Fault::Invalid),
     }
-    war(rows, pairs, if round == 2 { 30 } else { 35 })?;
+    war(rows, pairs, if round == 2 { 30 } else { 50 })?;
     Ok(redistribute(rows))
 }
 #[test]
@@ -529,7 +529,7 @@ fn three_round_schedule() {
     assert!(next_round(2, 3, 540, 540).is_err());
     let mut a = [State::new(); 8];
     let p = [1, 0, 3, 2, 5, 4, 7, 6];
-    for (r, pop) in [(1, 80), (2, 65), (3, 13)] {
+    for (r, pop) in [(1, 80), (2, 65), (3, 0)] {
         a[0].post(DEAL).unwrap();
         strike_round(&mut a.each_mut(), r, p).unwrap();
         assert_eq!(a[0].pop, pop);
@@ -542,7 +542,7 @@ fn climate_before_war_no_repairing() {
     a[0].pop = 30;
     a[0].goods[0] = 14;
     strike_round(&mut a.each_mut(), 3, [1, 0, 3, 2, 5, 4, 7, 6]).unwrap();
-    assert_eq!((a[0].pop, a[1].pop, a[2].pop), (0, 65, 48));
+    assert_eq!((a[0].pop, a[1].pop, a[2].pop), (0, 50, 25));
     assert_eq!(a[1].goods[0], 2);
 }
 
@@ -592,7 +592,7 @@ fn winner_uses_liquidation_not_spot() {
     a[2].cash = 900;
     let (scores, w) = standings(&a.each_mut(), [50; 4]);
     assert_eq!(scores[1], 1740);
-    assert_eq!(scores[2], 1900);
+    assert_eq!(scores[2], 1750);
     assert_eq!(w, 2);
     a[3] = a[2];
     assert_eq!(standings(&a.each_mut(), [50; 4]).1, 2);
