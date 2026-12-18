@@ -239,7 +239,7 @@ impl State {
                 .goods
                 .iter()
                 .zip(prices)
-                .map(|(&q, p)| q as u64 * p as u64)
+                .map(|(&q, p)| liquidation(q, p))
                 .sum::<u64>()
             + 500 * self.levels[0] as u64
             + 5 * self.pop as u64
@@ -309,4 +309,34 @@ fn strike() {
     assert!(a[0].feed().is_err());
     assert_eq!(a[3].cash, 1000);
     assert!(a[1..].iter().all(|s| s.goods == [2; 4]));
+}
+
+// Sell at the post-decrement price, then pay the floor for all remaining units.
+pub fn liquidation(q: u32, p: u16) -> u64 {
+    let n = (q as u64).min(p.saturating_sub(10) as u64 / 5);
+    n * p as u64 - 5 * n * (n + 1) / 2 + (q as u64 - n) * 10
+}
+#[test]
+fn buying_never_beats_cost() {
+    for start in (10..=200).step_by(5) {
+        for held in [0, 1, 10, 45] {
+            let mut s = State::new();
+            s.cash = 100_000;
+            s.goods[0] = held;
+            let mut prices = [start; 4];
+            let before = s.score(prices);
+            for qty in 1..=80 {
+                s.trade(&mut prices, 0, true).unwrap();
+                assert!(liquidation(qty, prices[0]) <= 100_000 - s.cash);
+                assert!(s.score(prices) <= before);
+                let mut sold = s;
+                let mut p = prices;
+                for _ in 0..held + qty {
+                    sold.trade(&mut p, 0, false).unwrap()
+                }
+                assert_eq!(sold.cash - s.cash, liquidation(held + qty, prices[0]));
+            }
+        }
+    }
+    assert_eq!(liquidation(3, 15), 30);
 }
