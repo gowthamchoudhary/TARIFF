@@ -1,4 +1,7 @@
 "use client";
+import { Welcome } from "./lobby";
+import { LiveGameClient, txLink } from "./live";
+import "./lobby.css";
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import {
@@ -165,7 +168,17 @@ function Clouds() {
 }
 export default function Page() {
   const [client] = useState(mockClient);
-  return <Game client={client} />;
+  const [mock, setMock] = useState<boolean>();
+  useEffect(
+    () => setMock(new URLSearchParams(location.search).get("mock") === "1"),
+    [],
+  );
+  if (mock === undefined) return null;
+  return mock ? (
+    <Game client={client} />
+  ) : (
+    <Welcome play={(live) => <Game client={live} />} />
+  );
 }
 function Game({ client }: { client: GameClient }) {
   const s = useSyncExternalStore(
@@ -190,9 +203,11 @@ function Game({ client }: { client: GameClient }) {
     i = sel < 0 ? me : sel,
     a = s.n[i],
     my = s.n[me],
-    trade = s.time > 60,
+    trade = s.live ? s.phase === 1 && s.time > 60 : s.time > 60,
     war = s.round !== 1;
-  const seconds = trade ? s.time - 60 : s.time,
+  const seconds = (s.live ? s.phase === 1 : trade)
+      ? Math.max(0, s.time - 60)
+      : s.time,
     clock =
       Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0");
   const winner = s.winner,
@@ -217,7 +232,11 @@ function Game({ client }: { client: GameClient }) {
     tone();
     T(name);
     S(-1);
-    if (name === "Tariffs") A(my.tariffs[rival]);
+    if (name === "Tariffs") {
+      const j = rival === me ? (me + 1) % 8 : rival;
+      R(j);
+      A(my.tariffs[j]);
+    }
     G(j);
     Q(1);
     P(s.prices[j]);
@@ -249,7 +268,13 @@ function Game({ client }: { client: GameClient }) {
     return () => window.removeEventListener("keydown", escape);
   }, []);
   useEffect(() => {
-    if (s.time === 60 || s.time === 70) tone(war ? 138 : 270);
+    if (
+      s.live
+        ? (s.phase === 1 && s.time === 70) ||
+          (s.phase === 2 && s.time === s.resultSeconds)
+        : s.time === 60 || s.time === 70
+    )
+      tone(war ? 138 : 270);
   }, [s.time]);
   const order = s.n[rival]?.offers[slot];
   async function submit() {
@@ -393,10 +418,29 @@ function Game({ client }: { client: GameClient }) {
           </button>
         ))}
       </div>
-      <div className="status">
-        <span />
-        Mock game
-      </div>
+      {client instanceof LiveGameClient ? (
+        <div className="livebar" data-ws={s.ws}>
+          <a target="_blank" href={client.gameLink} rel="noreferrer">
+            {s.stale ? "Reconnecting" : "● Live · Devnet"} ↗
+          </a>
+          {s.transaction && (
+            <a target="_blank" href={txLink(s.transaction)} rel="noreferrer">
+              Transaction ↗
+            </a>
+          )}
+          <a href="?mock=1">Mock</a>
+          {s.playing && (
+            <button onClick={() => client.revoke().catch((e) => N(e.message))}>
+              End session
+            </button>
+          )}
+        </div>
+      ) : (
+        <a className="status" href="?">
+          <span />
+          Mock game · Go live
+        </a>
+      )}
       <nav className="wood">
         {actions.map((name, j) => {
           const Icon = icons[j];
@@ -414,11 +458,16 @@ function Game({ client }: { client: GameClient }) {
           );
         })}
       </nav>
-      {s.damage && s.time > 50 && !mode && (
-        <div className="result paper">
-          Round {s.round} · {names[me]} lost {s.damage[me]} population
-        </div>
-      )}
+      {s.damage &&
+        (s.time > (s.resultSeconds ?? 60) - 10 || s.live) &&
+        !mode && (
+          <div className="result paper">
+            Round {s.round} ·{" "}
+            {s.n[me].pop
+              ? names[me] + " lost " + s.damage[me] + " population"
+              : names[me] + " eliminated"}
+          </div>
+        )}
       {mode && (
         <section
           role="dialog"
@@ -497,7 +546,7 @@ function Game({ client }: { client: GameClient }) {
                 </p>
                 <p>
                   Survive each strike. Last standing wins, otherwise highest
-                  cash + inventory value + 500 per Tech + 5 per person wins.
+                  cash + liquidation value + 500 per Tech + 5 per person wins.
                 </p>
                 <p>
                   Drag to pan, scroll or pinch to zoom. Tap a nation to inspect
@@ -538,7 +587,7 @@ function Game({ client }: { client: GameClient }) {
                 {winner !== null && (
                   <h2>
                     <Trophy />
-                    {names[winner]} wins
+                    {winner === 255 ? "No survivors" : names[winner] + " wins"}
                   </h2>
                 )}
                 {ranking(s).map((j, k) => (
@@ -658,7 +707,7 @@ function Game({ client }: { client: GameClient }) {
                 )}
                 <button
                   className="primary"
-                  disabled={busy || !trade || !my.pop}
+                  disabled={busy || !trade || !my.pop || !!s.stale}
                   onClick={submit}
                 >
                   {!trade
