@@ -10,7 +10,7 @@ const rollup = new Connection('https://devnet-as.magicblock.app/','confirmed')
 import {appendFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
 const load = name=>Keypair.fromSecretKey(Uint8Array.from(json('target/deploy/'+name+'-keypair.json')))
-const host=load(process.env.TARRRIF_MATCH || 'match'), second=load('player2')
+const host=load(process.env.TARRRIF_MATCH || 'match'), second=process.env.TARRRIF_KEEPER ? null : load('player2')
 const ids=Array.from({length:10},(_,i)=>i)
 const pdas=ids.map(i=>PublicKey.findProgramAddressSync([host.publicKey.toBuffer(),Buffer.from([i])],programId)[0])
 const game=pdas[8],market=pdas[9]
@@ -67,8 +67,8 @@ async function setup(){
  }
 }
 const india={owner:payer.publicKey,nation:pdas[0]}
-const usa={owner:second.publicKey,nation:pdas[2]}
-const fill=max=>ix('fill',{owner:second.publicKey,seller:pdas[2],buyer:pdas[0]},[0,max])
+const usa={owner:second?.publicKey,nation:pdas[2]}
+const fill=max=>ix('fill',{owner:second?.publicKey,seller:pdas[2],buyer:pdas[0]},[0,max])
 const offer=(good,q,p)=>ix('offer',india,[good,...u32(q),...u32(p)])
 const clock=new PublicKey('SysvarC1ock11111111111111111111111111111111')
 async function read(c=rollup){
@@ -124,7 +124,7 @@ async function play(){
  assert.equal(s.phase,2)
 }
 console.log('Game',game.toBase58(),'India',pdas[0].toBase58(),'USA',pdas[2].toBase58())
-export {setup,send,ix,read,base,rollup,payer,host,second,game,pdas,programId,idl,india,usa,fill,offer,sleep}
+export {delegate,setup,send,ix,read,base,rollup,payer,host,second,game,pdas,programId,idl,india,usa,fill,offer,sleep}
 if(!process.env.TARRRIF_MATCH){
 if(process.argv.includes('setup'))await setup()
 if(process.argv.includes('play'))await play()
