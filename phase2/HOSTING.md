@@ -1,28 +1,56 @@
-# Always-on keeper
+# Blitz keeper on Railway or a Linux VPS
 
-Run one instance on an always-on Linux host with Docker, persistent storage, outbound HTTPS to api.devnet.solana.com and devnet-as.magicblock.app, and a synchronized clock. No inbound port is required.
+Use one always-on instance with persistent storage. The frontend stays on Vercel. The keeper makes outbound HTTPS requests to Solana Devnet and the MagicBlock Asia rollup.
 
-## Secrets and state
+## Dedicated devnet payer
 
-* Generate a dedicated Solana devnet fee payer outside the checkout. Fund it with test SOL via [the faucet](https://faucet.solana.com/). The service checks for 0.1 SOL before setup. Keep more in reserve for creation, delegation and trophy rent. Monitor the balance.
-* Mount only its Solana CLI JSON keypair, read-only at /run/secrets/devnet.json. The file must be readable by container UID 1000. Do not copy an upgrade authority, Phantom seed, program keypair or Vercel credentials onto the host. Never pass the JSON itself in a command or environment variable.
-* Keep the private volume at /app/phase2/target. It contains the active pointer, generated per-match host keys, and transaction receipts. Protect backups like the payer. A missing volume loses the ability to resume an active game.
-* Set NEXT_PUBLIC_KEEPER to the payer's **public address** in Vercel and rebuild the frontend. This selects both the devnet directory and the trophy mint namespace. Stop the laptop worker after its match settles when switching hosts. An independently funded host can publish its first lobby before changing Vercel.
+Generate a fresh test-only wallet outside the checkout on a trusted computer with Solana CLI. Never reuse a development payer, upgrade authority or player key. These commands create a new file and print only its public address.
 
-## Start
+    umask 077
+    mkdir -p "$HOME/.config/tarrrif"
+    export ANCHOR_WALLET="$HOME/.config/tarrrif/railway-devnet.json"
+    solana-keygen new --silent --no-bip39-passphrase --outfile "$ANCHOR_WALLET"
+    solana-keygen pubkey "$ANCHOR_WALLET"
 
-Run from the repository root. The Dockerfile-specific ignore file allowlists build inputs.
+Request **2 devnet SOL** at [the faucet](https://faucet.solana.com/). Check with solana balance "$ANCHOR_WALLET" --url devnet. The three test lobbies used about 0.120 SOL before settlement and trophy rent. Costs vary. Top up below 0.3 SOL. The setup guard requires at least 0.1 SOL. Public users can consume the daily quota.
 
-    docker build -f phase2/Dockerfile -t tarrrif-keeper .
+## Deploy from GitHub
+
+1. Connect Railway to GitHub repository gowthamchoudhary/TARIFF. Create an empty project called tarrrif-blitz. Use production. From the repository root with the current Railway CLI installed, run the following commands. Select the empty project and environment when linking.
+
+       git clone https://github.com/gowthamchoudhary/TARIFF.git
+       cd TARIFF
+       railway login
+       railway link
+       railway config plan
+       railway config apply
+
+2. Check the plan against [.railway/railway.ts](../.railway/railway.ts). Confirm only that project. See the [Railway infrastructure guide](https://docs.railway.com/infrastructure-as-code). Use branch main, context repository root and Dockerfile phase2/Dockerfile. The service runs one replica without sleeping. It mounts a private volume at /app/phase2/target. The HTTP health path is /healthz with a 120-second timeout. On Failure restarts up to ten times.
+3. In tarrrif-keeper > Variables, use Railway's private editor to set and seal KEEPER_WALLET_JSON to the complete Solana CLI JSON keypair array. Never paste it in chat, a public terminal, Git or Vercel. Optional DEVNET_RPC selects a dedicated base-layer Devnet HTTPS endpoint. Seal that too if it contains credentials. Those are the only secrets. Initial startup will fail until the wallet secret exists.
+4. Dashboard alternative to the CLI plan: choose Deploy from GitHub, select the same repository and branch, set RAILWAY_DOCKERFILE_PATH=phase2/Dockerfile and PORT=8787, and configure the volume, health and restart settings above. Leave build and start commands unset.
+5. Deploy. In Settings > Networking generate an HTTPS domain targeting port 8787. Inspect Deploy Logs or run railway logs --service tarrrif-keeper. The startup line NEXT_PUBLIC_KEEPER prints the public address. Compare with step one.
+6. Open https://YOUR-DOMAIN/healthz. Expect ok=true and counts for active rooms, workers, cap and retries. This is process health. Monitor persistent retries, balance and settlement failures separately. Worker exits retry after ten seconds. A 180-second watchdog restarts a stalled worker. Keep the private volume backed up. It holds generated host wallets, timers and settlement receipts.
+
+## Move Vercel to Railway
+
+In tarrrif-devnet > Settings > Environment Variables > Production, change **NEXT_PUBLIC_KEEPER_URL** to the Railway HTTPS origin without a suffix. This is the only URL setting. Set **NEXT_PUBLIC_KEEPER** to the public address printed in the logs when changing payers. Select Deployments > Redeploy on production. Both values are public and built into the frontend. No code changes are needed. Finish existing matches before the switch. Historical trophy lookups depend on the original payer address.
+
+## Linux VPS
+
+From the repo root with Docker and the wallet path exported above, ensure the wallet file is privately readable by container UID 1000. Use a persistent volume and a TLS reverse proxy to the loopback port.
+
+    docker build -f phase2/Dockerfile -t tarrrif-rooms .
     docker volume create tarrrif-state
-    docker run -d --name tarrrif-keeper --restart unless-stopped \
-      --mount type=bind,src=/srv/secrets/devnet.json,dst=/run/secrets/devnet.json,readonly \
-      --mount type=volume,src=tarrrif-state,dst=/app/phase2/target \
-      -e PLAYERS=1 -e WAIT=6 -e TRADE=60 -e RESULTS=15 tarrrif-keeper
-    docker logs -f tarrrif-keeper
+    docker run --rm -v "$ANCHOR_WALLET:/run/secrets/devnet.json:ro" tarrrif-rooms --address
+    docker run -d --name tarrrif-rooms --restart unless-stopped -p 127.0.0.1:8787:8787 -v "$ANCHOR_WALLET:/run/secrets/devnet.json:ro" -v tarrrif-state:/app/phase2/target tarrrif-rooms
+    docker logs -f tarrrif-rooms
 
-Wait for "Lobby ready". Gameplay begins only after the player threshold. The service requests VRF, runs bots, settles all ten accounts, verifies the trophy and publishes another lobby. Setup can take minutes with public RPC throttling. A new lobby costs devnet SOL each time. Stop with docker stop tarrrif-keeper. Restart with docker start tarrrif-keeper. Settings apply to the next newly created match. A persistent mint or settlement error keeps the current game for investigation. Check logs and restore funding before restarting.
+The container drops privileges before the keeper reads signing material. Never run multiple supervisors on one volume. Use rooms.sh instead of the previous single-lobby service.sh.
 
-## Ubuntu without Docker
+## Limits and local development
 
-With Node 24, bash and flock, install via npm ci in phase2. Set ANCHOR_WALLET to the absolute path of the dedicated JSON keypair and run bash service.sh under a process supervisor. The existing laptop uses ./live-service.sh and logs to target/service.log. Do not run a second manual keeper on the same state.
+Production ORIGINS defaults to https://tarrrif-devnet.vercel.app. The laptop launcher adds http://localhost:3000 and http://127.0.0.1:3105. CORS restricts browsers. Creation separately verifies an Ed25519 wallet signature over a mode, wallet, timestamp and nonce. The request expires after two minutes. The API accepts no transaction instructions. Watch is read-only in the UI. Solana accounts are public and room links are not an on-chain access control.
+
+ROOM_CAP defaults to 3, DAILY_ROOMS to 24, WAITING_MINUTES to 15, TRADE to 60 and RESULTS to 15. One active creation per wallet. At most ROOM_CAP creations per rolling minute. POST attempts are limited to 40 per minute globally and 20 per source, or 8 with TRUST_CLOUDFLARE=1 behind Cloudflare only. Finished rooms release capacity after verified settlement and awarding. The index keeps finished entries 24 hours. Underfilled lobbies expire after 15 minutes and interrupted setup after 30. Private wallets and receipts stay on disk.
+
+For the temporary laptop demo run bash local-rooms.sh from phase2 on Ubuntu. Read target/rooms.log. Use a Cloudflare Quick Tunnel targeting only http://127.0.0.1:8787. Its hostname changes on restart. Update the Vercel URL and redeploy each time. Keep the laptop and both processes running until the handoff.
