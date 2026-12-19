@@ -17,7 +17,19 @@ const ttl=setting('WAITING_MINUTES',15,2,120)*60000
 const directory='target/rooms', file=directory+'/index.json'
 mkdirSync(directory,{recursive:true,mode:0o700})
 mkdirSync('target/deploy',{recursive:true,mode:0o700})
-Keypair.fromSecretKey(Uint8Array.from(JSON.parse(readFileSync(env.ANCHOR_WALLET,'utf8'))))
+const address=Keypair.fromSecretKey(Uint8Array.from(JSON.parse(readFileSync(env.ANCHOR_WALLET,'utf8')))).publicKey.toBase58()
+console.log('NEXT_PUBLIC_KEEPER='+address)
+if(process.argv.includes('--address'))process.exit(0)
+const origins=(env.ORIGINS||'https://tarrrif-devnet.vercel.app').split(',')
+const attempts=new Map()
+let windowStart=Date.now(), requests=0
+function throttled(req){
+ if(Date.now()-windowStart>=60000){attempts.clear();requests=0;windowStart=Date.now()}
+ const ip=env.TRUST_CLOUDFLARE==='1'?req.headers['cf-connecting-ip']||req.socket.remoteAddress:req.socket.remoteAddress
+ const n=1+(attempts.get(ip)||0)
+ attempts.set(ip,n)
+ return ++requests>40||n>(env.TRUST_CLOUDFLARE==='1'?8:20)
+}
 const data=existsSync(file)?JSON.parse(readFileSync(file,'utf8')):{rooms:[],created:[]}
 const children=new Map()
 const active=r=>!['finished','expired'].includes(r.state)
@@ -87,6 +99,7 @@ function create(body,reply){
  const prev=data.rooms.find(r=>r.wallet===wallet&&(r.nonce===nonce||active(r)))
  if(prev)return reply(prev.nonce===nonce?200:409,{...view(prev),error:'You already have a room. Resume it first.'})
  if(count()>=cap)return reply(429,{error:'All rooms are busy. Try again after a match ends.'})
+ if(data.created.filter(t=>Date.now()-t<60000).length>=cap)return reply(429,{error:'Creation limit reached. Retry in a minute.'})
  if(data.created.length>=limit)return reply(429,{error:'Daily devnet lobby limit reached. Try again later.'})
  const key=Keypair.generate(), id=key.publicKey.toBase58(), name='match-'+randomUUID()
  const r={id,mode,wallet,nonce,state:'creating',created:Date.now(),changed:Date.now()}
@@ -101,7 +114,7 @@ const server=createServer(async(req,res)=>{
  const reply=(status,value)=>{res.writeHead(status,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify(value))}
  const origin=req.headers.origin
  if(origin){
-  if(!(env.ORIGINS||'http://localhost:3000').split(',').includes(origin))return reply(403,{error:'Origin not allowed'})
+  if(!origins.includes(origin))return reply(403,{error:'Origin not allowed'})
   res.setHeader('Access-Control-Allow-Origin',origin)
   res.setHeader('Access-Control-Allow-Headers','content-type')
   res.setHeader('Access-Control-Allow-Methods','GET, POST, OPTIONS')
@@ -113,6 +126,7 @@ const server=createServer(async(req,res)=>{
   return r?reply(200,view(r)):reply(404,{error:'Unknown room. Check the link.'})
  }
  if(req.method!=='POST'||req.url!=='/rooms')return reply(404,{error:'Not found'})
+ if(throttled(req))return reply(429,{error:'Too many room requests. Wait a minute and retry.'})
  try{
   let text=''
   for await(const chunk of req){text+=chunk;if(text.length>1600)return reply(413,{error:'Request too large'})}

@@ -6,7 +6,9 @@
 !phase2/package.json
 !phase2/package-lock.json
 !phase2/keeper.mjs
-!phase2/service.sh
+!phase2/rooms.mjs
+!phase2/rooms.sh
+!phase2/keeper-entry.sh
 !phase2/bots.mjs
 !phase2/round.mjs
 !phase2/trophy.mjs
