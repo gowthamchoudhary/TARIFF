@@ -1,0 +1,801 @@
+match,seed,nation,style,score,population,defence,won
+1,8,India,Hoarder,0,0,0,false
+1,8,Brazil,Builder,1995,55,4,false
+1,8,USA,Trader,2630,62,2,false
+1,8,Saudi Arabia,Hoarder,2075,41,2,false
+1,8,China,Builder,2550,76,5,false
+1,8,Australia,Trader,0,0,3,false
+1,8,Taiwan,Hoarder,3085,60,2,false
+1,8,Japan,Builder,3230,83,3,true
+2,1,India,Trader,2250,18,2,false
+2,1,Brazil,Hoarder,0,0,0,false
+2,1,USA,Builder,2199,77,4,false
+2,1,Saudi Arabia,Trader,2191,22,2,false
+2,1,China,Hoarder,3195,72,3,true
+2,1,Australia,Builder,2805,94,5,false
+2,1,Taiwan,Trader,2555,50,2,false
+2,1,Japan,Hoarder,2915,66,2,false
+3,23,India,Hoarder,0,0,1,false
+3,23,Brazil,Builder,2575,106,4,false
+3,23,USA,Trader,0,0,0,false
+3,23,Saudi Arabia,Hoarder,3240,72,2,false
+3,23,China,Builder,2665,94,5,false
+3,23,Australia,Trader,0,0,2,false
+3,23,Taiwan,Hoarder,2865,10,2,false
+3,23,Japan,Builder,3460,106,4,true
+4,15,India,Builder,2515,106,5,false
+4,15,Brazil,Trader,3155,58,2,false
+4,15,USA,Hoarder,2625,18,2,false
+4,15,Saudi Arabia,Builder,0,0,0,false
+4,15,China,Trader,0,0,3,false
+4,15,Australia,Hoarder,2755,50,3,false
+4,15,Taiwan,Builder,3750,106,3,true
+4,15,Japan,Trader,2945,58,2,false
+5,2,India,Hoarder,3335,60,2,true
+5,2,Brazil,Builder,2605,66,3,false
+5,2,USA,Trader,2580,26,2,false
+5,2,Saudi Arabia,Hoarder,2305,26,2,false
+5,2,China,Builder,0,0,0,false
+5,2,Australia,Trader,2405,66,3,false
+5,2,Taiwan,Hoarder,2610,10,2,false
+5,2,Japan,Builder,3255,106,4,false
+6,20,India,Hoarder,0,0,1,false
+6,20,Brazil,Builder,2490,83,4,false
+6,20,USA,Trader,2970,47,2,true
+6,20,Saudi Arabia,Hoarder,2870,51,2,false
+6,20,China,Builder,2930,106,5,false
+6,20,Australia,Trader,0,0,0,false
+6,20,Taiwan,Hoarder,2940,41,2,false
+6,20,Japan,Builder,2685,47,3,false
+7,5,India,Hoarder,0,0,1,false
+7,5,Brazil,Builder,2310,77,4,false
+7,5,USA,Trader,2450,62,2,false
+7,5,Saudi Arabia,Hoarder,1915,18,2,false
+7,5,China,Builder,2670,83,4,false
+7,5,Australia,Trader,2560,72,3,false
+7,5,Taiwan,Hoarder,0,0,0,false
+7,5,Japan,Builder,3295,94,3,true
+8,6,India,Builder,2710,106,4,true
+8,6,Brazil,Trader,0,0,1,false
+8,6,USA,Hoarder,2680,41,2,false
+8,6,Saudi Arabia,Builder,2480,106,4,false
+8,6,China,Trader,2290,51,3,false
+8,6,Australia,Hoarder,2450,60,3,false
+8,6,Taiwan,Builder,2345,36,4,false
+8,6,Japan,Trader,0,0,0,false
+9,6,India,Builder,0,0,0,false
+9,6,Brazil,Trader,2770,83,2,true
+9,6,USA,Hoarder,2320,22,2,false
+9,6,Saudi Arabia,Builder,2310,106,4,false
+9,6,China,Trader,0,0,3,false
+9,6,Australia,Hoarder,2715,60,3,false
+9,6,Taiwan,Builder,2705,84,4,false
+9,6,Japan,Trader,2405,22,2,false
+10,14,India,Hoarder,2570,40,2,false
+10,14,Brazil,Builder,0,0,0,false
+10,14,USA,Trader,2390,22,2,false
+10,14,Saudi Arabia,Hoarder,2995,83,2,false
+10,14,China,Builder,2035,106,5,false
+10,14,Australia,Trader,0,0,3,false
+10,14,Taiwan,Hoarder,2715,22,2,false
+10,14,Japan,Builder,3120,106,3,true
+11,12,India,Builder,2945,106,4,false
+11,12,Brazil,Trader,2605,16,1,false
+11,12,USA,Hoarder,0,0,0,false
+11,12,Saudi Arabia,Builder,2905,88,4,false
+11,12,China,Trader,2030,11,3,false
+11,12,Australia,Hoarder,2605,60,3,false
+11,12,Taiwan,Builder,2955,88,4,true
+11,12,Japan,Trader,2650,16,1,false
+12,0,India,Builder,2760,106,4,false
+12,0,Brazil,Trader,2370,18,2,false
+12,0,USA,Hoarder,2305,18,2,false
+12,0,Saudi Arabia,Builder,0,0,0,false
+12,0,China,Trader,2785,36,3,false
+12,0,Australia,Hoarder,3080,60,3,false
+12,0,Taiwan,Builder,3550,106,3,true
+12,0,Japan,Trader,2535,40,2,false
+13,15,India,Builder,2600,81,4,false
+13,15,Brazil,Trader,2595,62,2,false
+13,15,USA,Hoarder,2270,18,2,false
+13,15,Saudi Arabia,Builder,2610,94,4,false
+13,15,China,Trader,0,0,0,false
+13,15,Australia,Hoarder,3130,60,3,true
+13,15,Taiwan,Builder,2605,81,4,false
+13,15,Japan,Trader,2095,5,2,false
+14,5,India,Hoarder,0,0,1,false
+14,5,Brazil,Builder,2790,106,4,false
+14,5,USA,Trader,2390,36,3,false
+14,5,Saudi Arabia,Hoarder,3020,83,2,false
+14,5,China,Builder,2800,83,4,false
+14,5,Australia,Trader,0,0,0,false
+14,5,Taiwan,Hoarder,2750,18,2,false
+14,5,Japan,Builder,3165,72,3,true
+15,21,India,Builder,2605,106,5,false
+15,21,Brazil,Trader,2235,18,2,false
+15,21,USA,Hoarder,2535,62,2,false
+15,21,Saudi Arabia,Builder,2260,106,4,false
+15,21,China,Trader,0,0,2,false
+15,21,Australia,Hoarder,2520,36,3,false
+15,21,Taiwan,Builder,0,0,0,false
+15,21,Japan,Trader,3030,83,2,true
+16,18,India,Builder,2395,81,4,false
+16,18,Brazil,Trader,0,0,1,false
+16,18,USA,Hoarder,3160,83,2,true
+16,18,Saudi Arabia,Builder,2605,81,4,false
+16,18,China,Trader,2190,62,3,false
+16,18,Australia,Hoarder,2330,60,3,false
+16,18,Taiwan,Builder,2385,42,3,false
+16,18,Japan,Trader,0,0,0,false
+17,6,India,Builder,0,0,0,false
+17,6,Brazil,Trader,2770,83,2,false
+17,6,USA,Hoarder,2275,18,2,false
+17,6,Saudi Arabia,Builder,2355,106,4,false
+17,6,China,Trader,0,0,3,false
+17,6,Australia,Hoarder,2925,60,3,false
+17,6,Taiwan,Builder,2360,50,4,false
+17,6,Japan,Trader,3120,83,2,true
+18,6,India,Builder,2090,81,4,false
+18,6,Brazil,Trader,0,0,0,false
+18,6,USA,Hoarder,2250,18,2,false
+18,6,Saudi Arabia,Builder,2290,106,4,false
+18,6,China,Trader,2700,51,3,false
+18,6,Australia,Hoarder,2795,60,3,true
+18,6,Taiwan,Builder,2510,81,4,false
+18,6,Japan,Trader,2185,18,2,false
+19,1,India,Trader,2775,16,1,false
+19,1,Brazil,Hoarder,2650,22,2,false
+19,1,USA,Builder,0,0,0,false
+19,1,Saudi Arabia,Trader,3106,66,3,true
+19,1,China,Hoarder,2905,55,2,false
+19,1,Australia,Builder,2840,94,5,false
+19,1,Taiwan,Trader,2030,5,2,false
+19,1,Japan,Hoarder,3010,72,2,false
+20,9,India,Builder,3645,83,4,false
+20,9,Brazil,Trader,2955,18,2,false
+20,9,USA,Hoarder,3700,72,3,false
+20,9,Saudi Arabia,Builder,0,0,0,false
+20,9,China,Trader,3005,83,3,false
+20,9,Australia,Hoarder,0,0,1,false
+20,9,Taiwan,Builder,3840,106,3,true
+20,9,Japan,Trader,0,0,1,false
+21,11,India,Hoarder,2545,22,2,false
+21,11,Brazil,Builder,3125,106,3,true
+21,11,USA,Trader,3030,51,2,false
+21,11,Saudi Arabia,Hoarder,2180,6,2,false
+21,11,China,Builder,0,0,0,false
+21,11,Australia,Trader,2870,83,3,false
+21,11,Taiwan,Hoarder,2630,6,2,false
+21,11,Japan,Builder,3085,94,3,false
+22,14,India,Hoarder,2965,40,1,true
+22,14,Brazil,Builder,2630,66,3,false
+22,14,USA,Trader,2660,83,3,false
+22,14,Saudi Arabia,Hoarder,2240,18,2,false
+22,14,China,Builder,2505,94,5,false
+22,14,Australia,Trader,0,0,0,false
+22,14,Taiwan,Hoarder,2905,41,2,false
+22,14,Japan,Builder,2730,84,3,false
+23,14,India,Hoarder,0,0,1,false
+23,14,Brazil,Builder,2290,77,4,false
+23,14,USA,Trader,2365,58,2,false
+23,14,Saudi Arabia,Hoarder,2295,58,2,false
+23,14,China,Builder,2470,76,5,false
+23,14,Australia,Trader,2390,40,2,false
+23,14,Taiwan,Hoarder,0,0,0,false
+23,14,Japan,Builder,2765,88,4,true
+24,23,India,Hoarder,3135,83,2,true
+24,23,Brazil,Builder,2365,106,4,false
+24,23,USA,Trader,2345,55,2,false
+24,23,Saudi Arabia,Hoarder,1825,6,2,false
+24,23,China,Builder,2515,94,5,false
+24,23,Australia,Trader,2010,16,3,false
+24,23,Taiwan,Hoarder,2195,10,2,false
+24,23,Japan,Builder,0,0,0,false
+25,22,India,Trader,0,0,0,false
+25,22,Brazil,Hoarder,2655,16,1,false
+25,22,USA,Builder,1519,94,4,false
+25,22,Saudi Arabia,Trader,1946,51,2,false
+25,22,China,Hoarder,2165,28,3,false
+25,22,Australia,Builder,2620,94,5,false
+25,22,Taiwan,Trader,2120,5,2,false
+25,22,Japan,Hoarder,3170,62,2,true
+26,16,India,Trader,2690,22,2,false
+26,16,Brazil,Hoarder,0,0,0,false
+26,16,USA,Builder,2160,106,4,false
+26,16,Saudi Arabia,Trader,2895,83,2,true
+26,16,China,Hoarder,2830,63,4,false
+26,16,Australia,Builder,2765,94,5,false
+26,16,Taiwan,Trader,2365,22,2,false
+26,16,Japan,Hoarder,0,0,1,false
+27,9,India,Builder,3500,83,4,false
+27,9,Brazil,Trader,3325,41,2,false
+27,9,USA,Hoarder,0,0,0,false
+27,9,Saudi Arabia,Builder,3220,94,5,false
+27,9,China,Trader,2945,62,3,false
+27,9,Australia,Hoarder,0,0,1,false
+27,9,Taiwan,Builder,3590,84,3,true
+27,9,Japan,Trader,0,0,1,false
+28,6,India,Builder,2510,106,4,false
+28,6,Brazil,Trader,0,0,1,false
+28,6,USA,Hoarder,2770,18,2,false
+28,6,Saudi Arabia,Builder,0,0,0,false
+28,6,China,Trader,2395,39,3,false
+28,6,Australia,Hoarder,3135,60,3,false
+28,6,Taiwan,Builder,3640,106,4,true
+28,6,Japan,Trader,2900,41,2,false
+29,19,India,Trader,3785,83,2,true
+29,19,Brazil,Hoarder,0,0,1,false
+29,19,USA,Builder,2359,94,5,false
+29,19,Saudi Arabia,Trader,2581,55,2,false
+29,19,China,Hoarder,0,0,0,false
+29,19,Australia,Builder,3400,106,5,false
+29,19,Taiwan,Trader,2590,22,2,false
+29,19,Japan,Hoarder,2650,5,2,false
+30,14,India,Hoarder,2965,40,1,true
+30,14,Brazil,Builder,2885,106,3,false
+30,14,USA,Trader,2405,62,3,false
+30,14,Saudi Arabia,Hoarder,2650,41,2,false
+30,14,China,Builder,2220,94,5,false
+30,14,Australia,Trader,0,0,0,false
+30,14,Taiwan,Hoarder,2525,18,2,false
+30,14,Japan,Builder,2705,66,3,false
+31,2,India,Hoarder,2530,22,2,false
+31,2,Brazil,Builder,1970,83,4,false
+31,2,USA,Trader,2010,6,2,false
+31,2,Saudi Arabia,Hoarder,1985,62,2,false
+31,2,China,Builder,2710,106,5,false
+31,2,Australia,Trader,2035,10,3,false
+31,2,Taiwan,Hoarder,0,0,0,false
+31,2,Japan,Builder,2785,94,4,true
+32,8,India,Hoarder,2350,22,2,false
+32,8,Brazil,Builder,2075,88,4,false
+32,8,USA,Trader,2245,22,2,false
+32,8,Saudi Arabia,Hoarder,2130,41,2,false
+32,8,China,Builder,1965,76,5,false
+32,8,Australia,Trader,2630,61,3,true
+32,8,Taiwan,Hoarder,2415,41,2,false
+32,8,Japan,Builder,0,0,0,false
+33,0,India,Builder,0,0,0,false
+33,0,Brazil,Trader,2315,18,2,false
+33,0,USA,Hoarder,2410,41,2,false
+33,0,Saudi Arabia,Builder,2570,106,4,false
+33,0,China,Trader,2680,83,3,false
+33,0,Australia,Hoarder,2955,60,3,true
+33,0,Taiwan,Builder,2595,84,4,false
+33,0,Japan,Trader,1965,5,2,false
+34,21,India,Builder,2685,106,4,false
+34,21,Brazil,Trader,0,0,0,false
+34,21,USA,Hoarder,3385,83,3,true
+34,21,Saudi Arabia,Builder,2825,106,4,false
+34,21,China,Trader,2735,22,2,false
+34,21,Australia,Hoarder,0,0,2,false
+34,21,Taiwan,Builder,2415,36,4,false
+34,21,Japan,Trader,2485,50,2,false
+35,8,India,Hoarder,3270,83,2,true
+35,8,Brazil,Builder,2610,106,4,false
+35,8,USA,Trader,0,0,0,false
+35,8,Saudi Arabia,Hoarder,2030,6,2,false
+35,8,China,Builder,2720,94,5,false
+35,8,Australia,Trader,1995,10,3,false
+35,8,Taiwan,Hoarder,2630,22,2,false
+35,8,Japan,Builder,2605,63,3,false
+36,9,India,Builder,2810,83,4,false
+36,9,Brazil,Trader,3115,83,3,false
+36,9,USA,Hoarder,3580,72,3,true
+36,9,Saudi Arabia,Builder,2885,5,0,false
+36,9,China,Trader,2545,49,3,false
+36,9,Australia,Hoarder,0,0,1,false
+36,9,Taiwan,Builder,2515,42,3,false
+36,9,Japan,Trader,2500,25,1,false
+37,1,India,Trader,0,0,1,false
+37,1,Brazil,Hoarder,3320,66,2,false
+37,1,USA,Builder,2339,88,4,false
+37,1,Saudi Arabia,Trader,2486,22,2,false
+37,1,China,Hoarder,0,0,0,false
+37,1,Australia,Builder,2455,76,5,false
+37,1,Taiwan,Trader,2360,22,2,false
+37,1,Japan,Hoarder,3440,83,2,true
+38,2,India,Hoarder,2845,60,2,false
+38,2,Brazil,Builder,2780,83,3,false
+38,2,USA,Trader,2070,6,2,false
+38,2,Saudi Arabia,Hoarder,1890,6,2,false
+38,2,China,Builder,2715,106,5,false
+38,2,Australia,Trader,0,0,0,false
+38,2,Taiwan,Hoarder,2465,6,2,false
+38,2,Japan,Builder,3025,94,4,true
+39,20,India,Hoarder,2335,22,2,false
+39,20,Brazil,Builder,2040,83,4,false
+39,20,USA,Trader,2035,6,2,false
+39,20,Saudi Arabia,Hoarder,2300,83,2,false
+39,20,China,Builder,2455,106,5,true
+39,20,Australia,Trader,2430,50,3,false
+39,20,Taiwan,Hoarder,0,0,0,false
+39,20,Japan,Builder,2165,29,3,false
+40,8,India,Hoarder,2530,41,2,true
+40,8,Brazil,Builder,2320,106,4,false
+40,8,USA,Trader,2415,37,2,false
+40,8,Saudi Arabia,Hoarder,2130,41,2,false
+40,8,China,Builder,1830,94,5,false
+40,8,Australia,Trader,2140,23,3,false
+40,8,Taiwan,Hoarder,2395,37,2,false
+40,8,Japan,Builder,0,0,0,false
+41,21,India,Builder,0,0,0,false
+41,21,Brazil,Trader,2730,83,3,false
+41,21,USA,Hoarder,2520,41,2,false
+41,21,Saudi Arabia,Builder,2225,106,4,false
+41,21,China,Trader,2560,40,2,false
+41,21,Australia,Hoarder,2390,25,3,false
+41,21,Taiwan,Builder,3020,94,4,true
+41,21,Japan,Trader,1970,5,2,false
+42,7,India,Trader,2610,18,2,false
+42,7,Brazil,Hoarder,0,0,0,false
+42,7,USA,Builder,2064,94,4,false
+42,7,Saudi Arabia,Trader,2061,62,2,false
+42,7,China,Hoarder,2785,60,3,false
+42,7,Australia,Builder,2900,106,5,true
+42,7,Taiwan,Trader,1915,5,2,false
+42,7,Japan,Hoarder,2760,41,2,false
+43,0,India,Builder,2725,106,4,false
+43,0,Brazil,Trader,2815,41,2,false
+43,0,USA,Hoarder,0,0,0,false
+43,0,Saudi Arabia,Builder,2920,106,4,false
+43,0,China,Trader,2995,51,3,false
+43,0,Australia,Hoarder,3295,60,3,true
+43,0,Taiwan,Builder,2570,42,3,false
+43,0,Japan,Trader,0,0,2,false
+44,6,India,Builder,2180,81,4,false
+44,6,Brazil,Trader,0,0,1,false
+44,6,USA,Hoarder,3470,83,2,true
+44,6,Saudi Arabia,Builder,0,0,0,false
+44,6,China,Trader,2400,39,3,false
+44,6,Australia,Hoarder,2915,60,3,false
+44,6,Taiwan,Builder,3045,81,4,false
+44,6,Japan,Trader,2620,18,2,false
+45,10,India,Trader,3350,41,2,false
+45,10,Brazil,Hoarder,0,0,1,false
+45,10,USA,Builder,2714,94,4,false
+45,10,Saudi Arabia,Trader,2386,18,2,false
+45,10,China,Hoarder,0,0,0,false
+45,10,Australia,Builder,3250,106,5,false
+45,10,Taiwan,Trader,3060,66,2,false
+45,10,Japan,Hoarder,3520,62,2,true
+46,11,India,Hoarder,2500,22,2,false
+46,11,Brazil,Builder,2240,74,3,false
+46,11,USA,Trader,2785,55,2,false
+46,11,Saudi Arabia,Hoarder,1920,6,2,false
+46,11,China,Builder,2675,106,5,false
+46,11,Australia,Trader,0,0,0,false
+46,11,Taiwan,Hoarder,2520,10,2,false
+46,11,Japan,Builder,3335,94,3,true
+47,16,India,Trader,2795,37,2,false
+47,16,Brazil,Hoarder,2935,41,1,true
+47,16,USA,Builder,1900,106,4,false
+47,16,Saudi Arabia,Trader,1705,37,2,false
+47,16,China,Hoarder,2035,36,3,false
+47,16,Australia,Builder,2065,94,5,false
+47,16,Taiwan,Trader,2835,20,0,false
+47,16,Japan,Hoarder,0,0,1,false
+48,11,India,Hoarder,2790,50,2,true
+48,11,Brazil,Builder,2405,106,4,false
+48,11,USA,Trader,1975,6,2,false
+48,11,Saudi Arabia,Hoarder,2035,29,2,false
+48,11,China,Builder,2665,106,5,false
+48,11,Australia,Trader,2440,66,3,false
+48,11,Taiwan,Hoarder,2385,10,2,false
+48,11,Japan,Builder,0,0,0,false
+49,18,India,Builder,0,0,0,false
+49,18,Brazil,Trader,0,0,1,false
+49,18,USA,Hoarder,2840,66,2,false
+49,18,Saudi Arabia,Builder,2270,106,5,false
+49,18,China,Trader,2470,49,3,false
+49,18,Australia,Hoarder,2270,50,3,false
+49,18,Taiwan,Builder,2885,94,4,true
+49,18,Japan,Trader,2340,22,2,false
+50,21,India,Builder,2760,106,5,false
+50,21,Brazil,Trader,0,0,0,false
+50,21,USA,Hoarder,3915,83,2,true
+50,21,Saudi Arabia,Builder,3360,106,4,false
+50,21,China,Trader,0,0,2,false
+50,21,Australia,Hoarder,0,0,2,false
+50,21,Taiwan,Builder,3430,94,4,false
+50,21,Japan,Trader,0,0,1,false
+51,22,India,Trader,3180,83,3,false
+51,22,Brazil,Hoarder,0,0,1,false
+51,22,USA,Builder,0,0,0,false
+51,22,Saudi Arabia,Trader,2191,10,2,false
+51,22,China,Hoarder,2760,50,3,false
+51,22,Australia,Builder,3240,94,5,false
+51,22,Taiwan,Trader,3455,83,2,true
+51,22,Japan,Hoarder,2800,22,2,false
+52,17,India,Hoarder,0,0,2,false
+52,17,Brazil,Builder,2710,106,4,false
+52,17,USA,Trader,3175,83,2,true
+52,17,Saudi Arabia,Hoarder,0,0,0,false
+52,17,China,Builder,3080,94,5,false
+52,17,Australia,Trader,2395,10,3,false
+52,17,Taiwan,Hoarder,2605,18,2,false
+52,17,Japan,Builder,2950,72,4,false
+53,12,India,Builder,2990,106,4,false
+53,12,Brazil,Trader,2780,25,1,false
+53,12,USA,Hoarder,3235,62,2,true
+53,12,Saudi Arabia,Builder,2040,55,4,false
+53,12,China,Trader,0,0,0,false
+53,12,Australia,Hoarder,2750,60,3,false
+53,12,Taiwan,Builder,2340,55,4,false
+53,12,Japan,Trader,2845,41,1,false
+54,4,India,Trader,3735,83,3,false
+54,4,Brazil,Hoarder,0,0,1,false
+54,4,USA,Builder,1849,62,4,false
+54,4,Saudi Arabia,Trader,0,0,1,false
+54,4,China,Hoarder,3425,72,4,false
+54,4,Australia,Builder,0,0,0,false
+54,4,Taiwan,Trader,3875,83,2,true
+54,4,Japan,Hoarder,3320,50,2,false
+55,11,India,Hoarder,2650,50,2,true
+55,11,Brazil,Builder,2075,83,4,false
+55,11,USA,Trader,2035,6,2,false
+55,11,Saudi Arabia,Hoarder,1950,41,2,false
+55,11,China,Builder,2605,106,5,false
+55,11,Australia,Trader,2355,50,3,false
+55,11,Taiwan,Hoarder,0,0,0,false
+55,11,Japan,Builder,2560,53,3,false
+56,1,India,Trader,0,0,1,false
+56,1,Brazil,Hoarder,3560,83,2,true
+56,1,USA,Builder,2534,106,5,false
+56,1,Saudi Arabia,Trader,3241,83,3,false
+56,1,China,Hoarder,0,0,2,false
+56,1,Australia,Builder,2320,94,5,false
+56,1,Taiwan,Trader,0,0,1,false
+56,1,Japan,Hoarder,0,0,0,false
+57,23,India,Hoarder,0,0,0,false
+57,23,Brazil,Builder,2900,106,4,false
+57,23,USA,Trader,2050,18,2,false
+57,23,Saudi Arabia,Hoarder,2680,83,2,false
+57,23,China,Builder,2130,94,5,false
+57,23,Australia,Trader,0,0,2,false
+57,23,Taiwan,Hoarder,2955,60,2,true
+57,23,Japan,Builder,2620,42,3,false
+58,18,India,Builder,2775,106,4,true
+58,18,Brazil,Trader,0,0,0,false
+58,18,USA,Hoarder,2325,18,2,false
+58,18,Saudi Arabia,Builder,2615,106,4,false
+58,18,China,Trader,2515,83,3,false
+58,18,Australia,Hoarder,2345,60,3,false
+58,18,Taiwan,Builder,2215,42,3,false
+58,18,Japan,Trader,1790,5,2,false
+59,0,India,Builder,2905,106,4,false
+59,0,Brazil,Trader,3745,83,2,true
+59,0,USA,Hoarder,0,0,0,false
+59,0,Saudi Arabia,Builder,2835,106,4,false
+59,0,China,Trader,2290,11,3,false
+59,0,Australia,Hoarder,2635,28,3,false
+59,0,Taiwan,Builder,2875,84,3,false
+59,0,Japan,Trader,0,0,2,false
+60,8,India,Hoarder,2740,41,2,false
+60,8,Brazil,Builder,2275,106,4,false
+60,8,USA,Trader,2485,6,2,false
+60,8,Saudi Arabia,Hoarder,0,0,0,false
+60,8,China,Builder,2860,94,5,false
+60,8,Australia,Trader,2100,10,3,false
+60,8,Taiwan,Hoarder,2935,50,2,false
+60,8,Japan,Builder,3065,72,3,true
+61,5,India,Hoarder,0,0,1,false
+61,5,Brazil,Builder,3005,106,4,false
+61,5,USA,Trader,2425,22,2,false
+61,5,Saudi Arabia,Hoarder,2360,22,2,false
+61,5,China,Builder,0,0,0,false
+61,5,Australia,Trader,3100,72,3,false
+61,5,Taiwan,Hoarder,3600,83,2,true
+61,5,Japan,Builder,3200,72,3,false
+62,2,India,Hoarder,3295,60,2,true
+62,2,Brazil,Builder,2810,83,3,false
+62,2,USA,Trader,2060,6,2,false
+62,2,Saudi Arabia,Hoarder,1880,6,2,false
+62,2,China,Builder,2415,106,5,false
+62,2,Australia,Trader,0,0,0,false
+62,2,Taiwan,Hoarder,2455,6,2,false
+62,2,Japan,Builder,3115,106,3,false
+63,9,India,Builder,2670,106,4,false
+63,9,Brazil,Trader,2710,62,2,false
+63,9,USA,Hoarder,2640,49,3,false
+63,9,Saudi Arabia,Builder,2690,106,4,false
+63,9,China,Trader,2005,24,3,false
+63,9,Australia,Hoarder,2935,72,3,true
+63,9,Taiwan,Builder,0,0,0,false
+63,9,Japan,Trader,0,0,1,false
+64,14,India,Hoarder,2460,40,2,false
+64,14,Brazil,Builder,2830,106,4,false
+64,14,USA,Trader,2305,41,2,false
+64,14,Saudi Arabia,Hoarder,1990,18,2,false
+64,14,China,Builder,2450,106,5,false
+64,14,Australia,Trader,0,0,3,false
+64,14,Taiwan,Hoarder,3485,83,2,true
+64,14,Japan,Builder,0,0,0,false
+65,15,India,Builder,0,0,0,false
+65,15,Brazil,Trader,2025,49,3,false
+65,15,USA,Hoarder,2030,18,2,false
+65,15,Saudi Arabia,Builder,2385,106,4,false
+65,15,China,Trader,2790,50,3,false
+65,15,Australia,Hoarder,2270,28,3,false
+65,15,Taiwan,Builder,3145,94,4,true
+65,15,Japan,Trader,2750,62,2,false
+66,1,India,Trader,2785,41,2,false
+66,1,Brazil,Hoarder,0,0,0,false
+66,1,USA,Builder,2369,106,4,false
+66,1,Saudi Arabia,Trader,2831,62,2,false
+66,1,China,Hoarder,3265,72,3,true
+66,1,Australia,Builder,2520,94,5,false
+66,1,Taiwan,Trader,1920,5,2,false
+66,1,Japan,Hoarder,2305,18,2,false
+67,11,India,Hoarder,2665,50,3,false
+67,11,Brazil,Builder,2750,83,4,false
+67,11,USA,Trader,0,0,0,false
+67,11,Saudi Arabia,Hoarder,2170,18,2,false
+67,11,China,Builder,2890,106,5,false
+67,11,Australia,Trader,2525,36,3,false
+67,11,Taiwan,Hoarder,0,0,1,false
+67,11,Japan,Builder,3135,94,3,true
+68,23,India,Hoarder,0,0,1,false
+68,23,Brazil,Builder,2840,106,4,false
+68,23,USA,Trader,3235,83,2,true
+68,23,Saudi Arabia,Hoarder,0,0,0,false
+68,23,China,Builder,2220,94,5,false
+68,23,Australia,Trader,2655,22,2,false
+68,23,Taiwan,Hoarder,3205,50,2,false
+68,23,Japan,Builder,2485,36,4,false
+69,5,India,Hoarder,3325,60,2,true
+69,5,Brazil,Builder,2930,106,4,false
+69,5,USA,Trader,2680,66,2,false
+69,5,Saudi Arabia,Hoarder,2185,18,2,false
+69,5,China,Builder,0,0,0,false
+69,5,Australia,Trader,2635,55,3,false
+69,5,Taiwan,Hoarder,2590,18,2,false
+69,5,Japan,Builder,2925,53,3,false
+70,21,India,Builder,2980,106,4,false
+70,21,Brazil,Trader,2425,18,2,false
+70,21,USA,Hoarder,2940,18,2,false
+70,21,Saudi Arabia,Builder,3275,106,4,false
+70,21,China,Trader,0,0,2,false
+70,21,Australia,Hoarder,0,0,0,false
+70,21,Taiwan,Builder,3610,94,4,true
+70,21,Japan,Trader,3125,66,2,false
+71,2,India,Hoarder,2945,50,2,true
+71,2,Brazil,Builder,2120,83,4,false
+71,2,USA,Trader,2030,10,2,false
+71,2,Saudi Arabia,Hoarder,1665,22,2,false
+71,2,China,Builder,2570,106,5,false
+71,2,Australia,Trader,2640,72,3,false
+71,2,Taiwan,Hoarder,0,0,0,false
+71,2,Japan,Builder,2320,42,3,false
+72,1,India,Trader,3120,41,1,false
+72,1,Brazil,Hoarder,3700,83,2,true
+72,1,USA,Builder,2029,76,5,false
+72,1,Saudi Arabia,Trader,2076,49,3,false
+72,1,China,Hoarder,0,0,2,false
+72,1,Australia,Builder,2160,76,5,false
+72,1,Taiwan,Trader,0,0,1,false
+72,1,Japan,Hoarder,2980,20,0,false
+73,16,India,Trader,0,0,0,false
+73,16,Brazil,Hoarder,2590,62,2,false
+73,16,USA,Builder,1745,76,4,false
+73,16,Saudi Arabia,Trader,1825,41,2,false
+73,16,China,Hoarder,2885,83,4,true
+73,16,Australia,Builder,1930,48,5,false
+73,16,Taiwan,Trader,2185,41,2,false
+73,16,Japan,Hoarder,2840,16,1,false
+74,8,India,Hoarder,2315,22,2,false
+74,8,Brazil,Builder,0,0,0,false
+74,8,USA,Trader,2260,22,2,false
+74,8,Saudi Arabia,Hoarder,2100,41,2,false
+74,8,China,Builder,2235,94,5,false
+74,8,Australia,Trader,2495,39,3,false
+74,8,Taiwan,Hoarder,3205,83,2,true
+74,8,Japan,Builder,2975,74,3,false
+75,2,India,Hoarder,3375,60,2,true
+75,2,Brazil,Builder,2670,83,4,false
+75,2,USA,Trader,0,0,0,false
+75,2,Saudi Arabia,Hoarder,2135,18,2,false
+75,2,China,Builder,2600,94,5,false
+75,2,Australia,Trader,2845,72,3,false
+75,2,Taiwan,Hoarder,0,0,1,false
+75,2,Japan,Builder,2515,42,3,false
+76,2,India,Hoarder,3000,60,3,false
+76,2,Brazil,Builder,2645,83,4,false
+76,2,USA,Trader,2520,18,2,false
+76,2,Saudi Arabia,Hoarder,0,0,0,false
+76,2,China,Builder,2750,94,5,false
+76,2,Australia,Trader,2665,50,3,false
+76,2,Taiwan,Hoarder,0,0,1,false
+76,2,Japan,Builder,3025,66,3,true
+77,13,India,Trader,2645,22,2,false
+77,13,Brazil,Hoarder,0,0,1,false
+77,13,USA,Builder,2809,94,4,false
+77,13,Saudi Arabia,Trader,3266,55,2,false
+77,13,China,Hoarder,0,0,0,false
+77,13,Australia,Builder,3115,106,5,false
+77,13,Taiwan,Trader,2605,18,2,false
+77,13,Japan,Hoarder,3445,72,3,true
+78,23,India,Hoarder,0,0,1,false
+78,23,Brazil,Builder,2715,81,4,false
+78,23,USA,Trader,2590,22,2,false
+78,23,Saudi Arabia,Hoarder,3190,55,2,true
+78,23,China,Builder,2700,94,5,false
+78,23,Australia,Trader,0,0,0,false
+78,23,Taiwan,Hoarder,3115,50,2,false
+78,23,Japan,Builder,2900,81,4,false
+79,21,India,Builder,2525,106,4,false
+79,21,Brazil,Trader,2110,18,2,false
+79,21,USA,Hoarder,2165,22,2,false
+79,21,Saudi Arabia,Builder,2225,106,4,false
+79,21,China,Trader,2565,40,2,false
+79,21,Australia,Hoarder,2590,72,3,true
+79,21,Taiwan,Builder,0,0,0,false
+79,21,Japan,Trader,2270,22,2,false
+80,19,India,Trader,2485,18,2,false
+80,19,Brazil,Hoarder,0,0,1,false
+80,19,USA,Builder,2149,106,4,false
+80,19,Saudi Arabia,Trader,1956,6,2,false
+80,19,China,Hoarder,3025,72,3,false
+80,19,Australia,Builder,2780,106,5,false
+80,19,Taiwan,Trader,3250,83,2,true
+80,19,Japan,Hoarder,0,0,0,false
+81,3,India,Builder,2790,5,0,false
+81,3,Brazil,Trader,2120,22,2,false
+81,3,USA,Hoarder,2225,22,2,false
+81,3,Saudi Arabia,Builder,2195,106,4,false
+81,3,China,Trader,1765,24,3,false
+81,3,Australia,Hoarder,2460,60,3,false
+81,3,Taiwan,Builder,3070,94,4,true
+81,3,Japan,Trader,2455,25,1,false
+82,5,India,Hoarder,2915,40,1,false
+82,5,Brazil,Builder,0,0,0,false
+82,5,USA,Trader,2980,83,2,true
+82,5,Saudi Arabia,Hoarder,2085,18,2,false
+82,5,China,Builder,1760,106,5,false
+82,5,Australia,Trader,2560,83,3,false
+82,5,Taiwan,Hoarder,2480,18,2,false
+82,5,Japan,Builder,2820,53,3,false
+83,13,India,Trader,2930,62,3,false
+83,13,Brazil,Hoarder,0,0,1,false
+83,13,USA,Builder,0,0,0,false
+83,13,Saudi Arabia,Trader,2591,10,2,false
+83,13,China,Hoarder,2570,28,3,false
+83,13,Australia,Builder,2715,106,5,false
+83,13,Taiwan,Trader,3300,66,2,false
+83,13,Japan,Hoarder,3785,83,2,true
+84,16,India,Trader,2725,18,2,false
+84,16,Brazil,Hoarder,0,0,1,false
+84,16,USA,Builder,2580,106,4,false
+84,16,Saudi Arabia,Trader,0,0,0,false
+84,16,China,Hoarder,2775,36,3,false
+84,16,Australia,Builder,2905,94,5,false
+84,16,Taiwan,Trader,3040,62,2,false
+84,16,Japan,Hoarder,3470,60,2,true
+85,13,India,Trader,2650,62,3,false
+85,13,Brazil,Hoarder,0,0,1,false
+85,13,USA,Builder,2699,94,4,false
+85,13,Saudi Arabia,Trader,2641,6,2,false
+85,13,China,Hoarder,0,0,0,false
+85,13,Australia,Builder,3450,106,5,false
+85,13,Taiwan,Trader,3795,83,2,true
+85,13,Japan,Hoarder,3275,41,2,false
+86,3,India,Builder,3045,106,4,false
+86,3,Brazil,Trader,0,0,1,false
+86,3,USA,Hoarder,3910,83,3,true
+86,3,Saudi Arabia,Builder,3510,106,4,false
+86,3,China,Trader,2025,24,3,false
+86,3,Australia,Hoarder,0,0,0,false
+86,3,Taiwan,Builder,3335,106,3,false
+86,3,Japan,Trader,0,0,1,false
+87,11,India,Hoarder,2810,60,2,true
+87,11,Brazil,Builder,1440,46,4,false
+87,11,USA,Trader,2055,10,2,false
+87,11,Saudi Arabia,Hoarder,2060,66,2,false
+87,11,China,Builder,2700,106,5,false
+87,11,Australia,Trader,2430,50,3,false
+87,11,Taiwan,Hoarder,0,0,0,false
+87,11,Japan,Builder,2605,53,3,false
+88,3,India,Builder,2565,106,4,false
+88,3,Brazil,Trader,0,0,1,false
+88,3,USA,Hoarder,2960,66,2,true
+88,3,Saudi Arabia,Builder,2480,94,5,false
+88,3,China,Trader,1975,29,3,false
+88,3,Australia,Hoarder,1735,15,3,false
+88,3,Taiwan,Builder,2945,106,3,false
+88,3,Japan,Trader,0,0,0,false
+89,0,India,Builder,0,0,0,false
+89,0,Brazil,Trader,2365,18,2,false
+89,0,USA,Hoarder,2195,18,2,false
+89,0,Saudi Arabia,Builder,2160,81,4,false
+89,0,China,Trader,2800,83,3,true
+89,0,Australia,Hoarder,2750,60,3,false
+89,0,Taiwan,Builder,2620,81,4,false
+89,0,Japan,Trader,2475,50,2,false
+90,4,India,Trader,2300,22,2,false
+90,4,Brazil,Hoarder,0,0,0,false
+90,4,USA,Builder,2174,106,4,false
+90,4,Saudi Arabia,Trader,2241,10,2,false
+90,4,China,Hoarder,2880,63,3,false
+90,4,Australia,Builder,2715,106,5,false
+90,4,Taiwan,Trader,2155,18,2,false
+90,4,Japan,Hoarder,3360,72,2,true
+91,10,India,Trader,3230,66,2,true
+91,10,Brazil,Hoarder,2800,16,1,false
+91,10,USA,Builder,0,0,0,false
+91,10,Saudi Arabia,Trader,2926,62,2,false
+91,10,China,Hoarder,3025,72,3,false
+91,10,Australia,Builder,2540,94,5,false
+91,10,Taiwan,Trader,1970,5,2,false
+91,10,Japan,Hoarder,2615,10,2,false
+92,13,India,Trader,3295,83,3,false
+92,13,Brazil,Hoarder,0,0,1,false
+92,13,USA,Builder,2629,94,4,false
+92,13,Saudi Arabia,Trader,0,0,0,false
+92,13,China,Hoarder,2235,15,3,false
+92,13,Australia,Builder,2920,106,5,false
+92,13,Taiwan,Trader,2565,18,2,false
+92,13,Japan,Hoarder,3570,83,2,true
+93,12,India,Builder,2890,106,4,false
+93,12,Brazil,Trader,2780,25,1,false
+93,12,USA,Hoarder,2595,18,2,false
+93,12,Saudi Arabia,Builder,2040,55,4,false
+93,12,China,Trader,0,0,0,false
+93,12,Australia,Hoarder,2835,60,3,false
+93,12,Taiwan,Builder,2965,88,4,true
+93,12,Japan,Trader,2845,41,1,false
+94,8,India,Hoarder,2430,18,2,false
+94,8,Brazil,Builder,2630,106,4,false
+94,8,USA,Trader,1975,18,2,false
+94,8,Saudi Arabia,Hoarder,2715,72,2,false
+94,8,China,Builder,2890,94,5,false
+94,8,Australia,Trader,0,0,0,false
+94,8,Taiwan,Hoarder,3170,60,2,true
+94,8,Japan,Builder,2185,38,3,false
+95,19,India,Trader,2400,22,2,false
+95,19,Brazil,Hoarder,3130,60,1,true
+95,19,USA,Builder,1804,106,4,false
+95,19,Saudi Arabia,Trader,1756,10,2,false
+95,19,China,Hoarder,2775,63,3,false
+95,19,Australia,Builder,2560,106,5,false
+95,19,Taiwan,Trader,0,0,0,false
+95,19,Japan,Hoarder,2110,5,2,false
+96,19,India,Trader,2945,41,2,false
+96,19,Brazil,Hoarder,0,0,1,false
+96,19,USA,Builder,1984,106,4,false
+96,19,Saudi Arabia,Trader,2211,41,2,false
+96,19,China,Hoarder,3160,63,3,true
+96,19,Australia,Builder,2560,106,5,false
+96,19,Taiwan,Trader,2495,41,2,false
+96,19,Japan,Hoarder,0,0,0,false
+97,3,India,Builder,0,0,0,false
+97,3,Brazil,Trader,2935,83,2,false
+97,3,USA,Hoarder,2340,18,2,false
+97,3,Saudi Arabia,Builder,2415,106,4,false
+97,3,China,Trader,2580,62,3,false
+97,3,Australia,Hoarder,2050,28,3,false
+97,3,Taiwan,Builder,3125,94,4,true
+97,3,Japan,Trader,0,0,1,false
+98,16,India,Trader,3185,66,2,true
+98,16,Brazil,Hoarder,0,0,0,false
+98,16,USA,Builder,2030,106,4,false
+98,16,Saudi Arabia,Trader,2660,83,2,false
+98,16,China,Hoarder,2430,31,4,false
+98,16,Australia,Builder,2725,94,5,false
+98,16,Taiwan,Trader,2365,22,2,false
+98,16,Japan,Hoarder,0,0,1,false
+99,15,India,Builder,2790,106,4,false
+99,15,Brazil,Trader,2425,18,2,false
+99,15,USA,Hoarder,0,0,0,false
+99,15,Saudi Arabia,Builder,3110,106,4,false
+99,15,China,Trader,0,0,3,false
+99,15,Australia,Hoarder,3125,50,3,false
+99,15,Taiwan,Builder,3160,94,4,true
+99,15,Japan,Trader,2615,22,2,false
+100,7,India,Trader,2780,22,2,false
+100,7,Brazil,Hoarder,2695,25,1,false
+100,7,USA,Builder,1644,72,5,false
+100,7,Saudi Arabia,Trader,2476,5,0,false
+100,7,China,Hoarder,2610,60,3,false
+100,7,Australia,Builder,2255,106,5,false
+100,7,Taiwan,Trader,0,0,1,false
+100,7,Japan,Hoarder,2860,66,2,true
