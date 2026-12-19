@@ -42,6 +42,7 @@ export type Snapshot = {
   phase?: number;
   transaction?: string;
   stale?: boolean;
+  stuck?: boolean;
   ws?: number;
   tradeSeconds?: number;
   resultSeconds?: number;

@@ -34,7 +34,7 @@ function u32(v: number) {
   return [...b];
 }
 export async function lookup(current = false) {
-  const query = new URLSearchParams(location.search).get("host");
+  const params=new URLSearchParams(location.search);const query=params.get("room")||params.get("host");
   if (!current && query) return new PublicKey(query);
   const c = new Connection("https://api.devnet.solana.com", "confirmed");
   const row = await c.getAccountInfo(directory);
@@ -63,7 +63,7 @@ export class LiveGameClient implements GameClient {
   private lastGood = 0;
   private wsCount = 0;
   private seq = 0;
-  constructor(readonly host: PublicKey) {
+  constructor(readonly host: PublicKey, readonly watch=false) {
     this.addresses = Array.from(
       { length: 10 },
       (_, i) =>
@@ -84,6 +84,14 @@ export class LiveGameClient implements GameClient {
   private publish(p: Partial<Snapshot>) {
     this.state = { ...this.state, ...p };
     this.listeners.forEach((f) => f());
+  }
+  private get tokenSlot(){return "tarrrif:session:"+this.host.toBase58()}
+  async restore(){
+    if(this.watch||!sessionStorage.getItem("tarrrif:owner:"+this.host))return
+    try{
+      await this.wallet.autoConnect()
+      if(this.wallet.publicKey)await this.connect()
+    }catch{ /* An untrusted browser can reconnect explicitly. */ }
   }
   async init() {
     await this.refresh();
@@ -108,13 +116,15 @@ export class LiveGameClient implements GameClient {
             Math.floor((performance.now() - this.syncedAt) / 1000),
         );
         const time = s.phase === 1 ? 60 + remaining : remaining;
-        if (s.time !== time) this.publish({ time });
+        const stuck = performance.now()-this.syncedAt>15000 || !!s.stuck
+        if (s.time !== time||stuck!==s.stuck) this.publish({ time,stuck });
       }
     }, 300);
     this.wallet.on("disconnect", this.disconnected);
     this.wallet.on("connect", this.changed);
   }
   private disconnected = () => {
+    sessionStorage.removeItem(this.tokenSlot);sessionStorage.removeItem("tarrrif:owner:"+this.host);
     this.session = undefined;
     this.key = "";
     this.claimed = -1;
@@ -225,6 +235,7 @@ export class LiveGameClient implements GameClient {
       !!this.session &&
       mine.session === this.session.publicKey.toBase58() &&
       mine.expires > now;
+    if(phase===3 && !this.watch)sessionStorage.removeItem(this.tokenSlot);
     const old = this.state;
     this.deadline = Math.max(0, (phase === 1 ? end : results) - now);
     this.syncedAt = performance.now();
@@ -256,6 +267,7 @@ export class LiveGameClient implements GameClient {
       connected: !!this.key,
       playing,
       stale: false,
+      stuck: (phase===1 && now>end+15)||(phase===2&&now>results+20),
       ws: this.wsCount,
       tradeSeconds: game.readUInt16LE(173),
       resultSeconds: game.readUInt16LE(175),
@@ -284,7 +296,7 @@ export class LiveGameClient implements GameClient {
     ix: TransactionInstruction | TransactionInstruction[],
     owner = false,
   ) {
-    const key = owner ? this.wallet.publicKey : this.session?.publicKey;
+    if(this.watch)throw Error("Spectator mode is read-only"); const key = owner ? this.wallet.publicKey : this.session?.publicKey;
     if (!key) throw Error("Reconnect Phantom");
     let tx = new Transaction({
       feePayer: key,
@@ -358,11 +370,20 @@ export class LiveGameClient implements GameClient {
         : "";
   }
   async connect() {
+    if(this.watch)throw Error("Spectator mode is read-only")
     if (this.wallet.readyState === "NotDetected")
       throw Error("Install Phantom or open this page in the Phantom browser.");
     await this.wallet.connect();
     this.key = this.wallet.publicKey!.toBase58();
-    await this.refresh();
+    const cached=sessionStorage.getItem(this.tokenSlot)
+    if(cached){
+      try{
+       const {owner,bytes}=JSON.parse(cached)
+       if(owner===this.key)this.session=Keypair.fromSecretKey(Uint8Array.from(bytes))
+      }catch{sessionStorage.removeItem(this.tokenSlot)}
+    }
+    await this.refresh()
+    if(!this.state.playing){this.session=undefined;sessionStorage.removeItem(this.tokenSlot)}
   }
   async claim(id: number, alias: string) {
     const player = this.wallet.publicKey;
@@ -399,6 +420,9 @@ export class LiveGameClient implements GameClient {
       );
     }
     this.session = next;
+    sessionStorage.setItem("tarrrif:owner:"+this.host,this.key)
+    sessionStorage.setItem(this.tokenSlot,JSON.stringify({owner:this.key,bytes:Array.from(next.secretKey)}))
+    localStorage.setItem("tarrrif:last-room",this.host.toBase58())
     await this.refresh();
   }
   async revoke() {
