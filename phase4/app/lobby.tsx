@@ -1,6 +1,7 @@
 ﻿"use client";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { LiveGameClient, lookup, txLink } from "./live";
+import { Rooms, request, roomId, Share, type Room } from "./rooms";
 import { names } from "./game";
 import { Flag, Good } from "./symbols";
 import {
@@ -19,6 +20,23 @@ export function Welcome({
 }: {
   play: (c: LiveGameClient) => React.ReactNode;
 }) {
+  const params = new URLSearchParams(location.search);
+  const id = params.get("room"),
+    watch = params.get("watch") === "1";
+  if (!id && !params.has("host")) return <Rooms />;
+  return <Match id={id} watch={watch} play={play} />;
+}
+function Match({
+  id,
+  watch,
+  play,
+}: {
+  id: string | null;
+  watch: boolean;
+  play: (c: LiveGameClient) => React.ReactNode;
+}) {
+  const [room, update] = useState<Room>();
+  const [progress, report] = useState("Finding match…");
   const [client, set] = useState<LiveGameClient>(),
     [error, E] = useState("");
   useEffect(() => {
@@ -26,12 +44,54 @@ export function Welcome({
       c: LiveGameClient | undefined;
     (async () => {
       try {
-        c = new LiveGameClient(await lookup());
+        if (id) {
+          roomId(id);
+          for (let n = 0; !disposed; n++) {
+            let r: Room;
+            try {
+              r = await request("/rooms/" + id);
+            } catch (e) {
+              // Direct chain reads also support archived rooms and temporary keeper outages.
+              if (n === 0) break;
+              throw e;
+            }
+            if (disposed) return;
+            update(r);
+            if (r.state === "expired")
+              throw Error("This empty lobby expired. Start another room.");
+            if (!["creating", "retrying"].includes(r.state)) break;
+            if (n >= 80)
+              throw Error(
+                "Setup delayed by devnet RPC. Retry this link without creating another room.",
+              );
+            report(
+              r.state === "retrying"
+                ? "Keeper retrying devnet setup…"
+                : "Creating game and delegating accounts… This can take a few minutes.",
+            );
+            await new Promise((resolve) => setTimeout(resolve, 3000));
+          }
+        }
         if (disposed) return;
-        await c.init();
+        c = new LiveGameClient(await lookup(), watch);
+        if (disposed) return;
+        await Promise.race([
+          c.init(),
+          new Promise((_, reject) =>
+            setTimeout(
+              () => reject(Error("Rollup timed out. Retry this room.")),
+              18000,
+            ),
+          ),
+        ]);
+        if (!watch && !disposed) await c.restore();
         if (!disposed) set(c);
       } catch (e) {
-        if (!disposed) E((e as Error).message);
+        if (!disposed)
+          E(
+            (e as Error).message +
+              " Check the link or retry the devnet connection.",
+          );
       }
     })();
     return () => {
@@ -40,12 +100,14 @@ export function Welcome({
     };
   }, []);
   return client ? (
-    <Lobby client={client} play={play} />
+    <Lobby client={client} room={room} play={play} />
   ) : (
     <main className="waiting">
       <div className="paper">
         <h1>TARRRIF</h1>
-        <p>{error || "Finding the devnet lobby…"}</p>
+        <p role="status">{error || progress}</p>
+        {room?.mode === "invite" && <Share id={room.id} />}
+        <a href="/">Rooms</a>
         {error && (
           <button className="primary" onClick={() => location.reload()}>
             Retry
@@ -57,9 +119,11 @@ export function Welcome({
   );
 }
 function Lobby({
+  room,
   client,
   play,
 }: {
+  room?: Room;
   client: LiveGameClient;
   play: (c: LiveGameClient) => React.ReactNode;
 }) {
@@ -84,6 +148,13 @@ function Lobby({
     try {
       if (!s.connected) await client.connect();
       notify(await client.walletCheck());
+      if (
+        room?.mode === "solo" &&
+        room.creator !== client.wallet.publicKey?.toBase58()
+      )
+        throw Error(
+          "This solo room belongs to another wallet. Watch it or open your own room.",
+        );
       if (quick && !mine) {
         const free =
           seat >= 0 && s.n[seat].bot ? seat : s.n.findIndex((n) => n.bot);
@@ -110,13 +181,13 @@ function Lobby({
     }
   }
   const [guide, showGuide] = useState(
-    () => !localStorage.getItem("tarrrif-tour") && !s.phase,
+    () => !room && !localStorage.getItem("tarrrif-tour") && !s.phase,
   );
   function dismiss() {
     localStorage.setItem("tarrrif-tour", "1");
     showGuide(false);
   }
-  const fast = !mine && !joined && !s.phase && (
+  const fast = room?.mode === "solo" && !mine && !joined && !s.phase && (
     <button
       className="quick"
       disabled={busy || s.stale}
@@ -125,10 +196,11 @@ function Lobby({
         void action(true);
       }}
     >
-      Play vs bots
+      Claim first free nation
     </button>
   );
-  if ((joined && s.phase !== 0) || s.phase === 3) return <>{play(client)}</>;
+  if (((joined || client.watch) && s.phase !== 0) || s.phase === 3)
+    return <>{play(client)}</>;
   return (
     <main className="lobby">
       <World
@@ -144,7 +216,14 @@ function Lobby({
           TARRRIF
         </div>
         <div className="paper join">
-          {guide ? (
+          {room?.mode === "invite" && <Share id={room.id} />}
+          {client.watch ? (
+            <>
+              <h2>Watching · Waiting for players</h2>
+              <p>{count} of 8 seats claimed. The map opens automatically.</p>
+              <a href="/">Rooms</a>
+            </>
+          ) : guide ? (
             <>
               <div className="ribbon">
                 <FlagTriangleRight />
@@ -164,7 +243,7 @@ function Lobby({
               {fast}
               <p>
                 Quick start uses Phantom on Devnet and takes a free seat in the
-                public lobby. Other players can join too.
+                room. Invite links let others join before the start.
               </p>
               <button className="primary" onClick={dismiss}>
                 Choose my nation
@@ -198,6 +277,14 @@ function Lobby({
                 <Timer size={18} />
                 {s.tradeSeconds}s trade · 3 rounds
               </div>
+              {!!s.phase && (
+                <p>
+                  In progress · Reconnect with the original wallet or{" "}
+                  <a href={location.pathname + location.search + "&watch=1"}>
+                    Watch
+                  </a>
+                </p>
+              )}
               {!joined && !mine && s.phase === 0 && (
                 <label>
                   Player alias
@@ -231,7 +318,11 @@ function Lobby({
                   <div className="joined">
                     Playing as {s.n[s.me].alias} · {names[s.me]}
                   </div>
-                  <p>Waiting for the keeper to start. Stay on this page.</p>
+                  <p>
+                    {room?.mode === "invite" && count < 2
+                      ? "Waiting for a second player. Share the link above."
+                      : "Waiting for the keeper to start. Stay on this page."}
+                  </p>
                 </>
               ) : (
                 <>
@@ -292,7 +383,7 @@ function Lobby({
                 </p>
               )}
               <footer>
-                <a href="?mock=1">Play mock game</a>
+                <a href="/">Rooms</a>
                 <button onClick={() => showGuide(true)}>How to play</button>
                 {s.connected ? (
                   <button

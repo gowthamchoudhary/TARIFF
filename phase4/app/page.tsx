@@ -173,7 +173,8 @@ export default function Page() {
     () => setMock(new URLSearchParams(location.search).get("mock") === "1"),
     [],
   );
-  if (mock === undefined) return null;
+  if (mock === undefined)
+    return <main className="waiting">Opening TARRRIF…</main>;
   return mock ? (
     <Game client={client} />
   ) : (
@@ -181,27 +182,7 @@ export default function Page() {
   );
 }
 function NextLobby({ client }: { client: LiveGameClient }) {
-  const [ready, setReady] = useState(false);
-  useEffect(() => {
-    let disposed = false,
-      timer: ReturnType<typeof setTimeout>;
-    async function check() {
-      const host = await lookup(true).catch(() => null);
-      if (disposed) return;
-      if (host && !host.equals(client.host)) setReady(true);
-      else timer = setTimeout(check, 10000);
-    }
-    void check();
-    return () => {
-      disposed = true;
-      clearTimeout(timer);
-    };
-  }, [client]);
-  return ready ? (
-    <a href="/">Next match</a>
-  ) : (
-    <small role="status">Preparing next lobby…</small>
-  );
+  return <a href="/">Rooms</a>;
 }
 function Prize({ client, bot }: { client: LiveGameClient; bot: boolean }) {
   const [link, setLink] = useState<string>();
@@ -270,6 +251,7 @@ function Game({ client }: { client: GameClient }) {
     i = sel < 0 ? me : sel,
     a = s.n[i],
     my = s.n[me],
+    spectator = s.live && !s.playing,
     trade = s.live ? s.phase === 1 && s.time > 60 : s.time > 60,
     war = s.round !== 1;
   const seconds = (s.live ? s.phase === 1 : trade)
@@ -296,6 +278,7 @@ function Game({ client }: { client: GameClient }) {
     S(-1);
   }
   function open(name: string, j = 0) {
+    if (spectator && [...actions, "Fill"].includes(name)) return;
     tone();
     T(name);
     S(-1);
@@ -382,7 +365,7 @@ function Game({ client }: { client: GameClient }) {
     s.n[j].offers.map((o, l) => (
       <button
         key={j + "-" + l}
-        disabled={j === me || !trade}
+        disabled={!!spectator || j === me || !trade}
         onClick={() => fill(j, l)}
         className="order"
       >
@@ -406,6 +389,15 @@ function Game({ client }: { client: GameClient }) {
     <main>
       <World s={s} selected={sel} open={select} controls={controls} />
       <Clouds />
+      {(s.stale || s.stuck) && (
+        <div className="recovery" role="alert">
+          {s.stale
+            ? "Rollup offline. Your seat is saved."
+            : "Round delayed. Waiting for the keeper or VRF."}
+          <button onClick={() => location.reload()}>Reconnect</button>
+          <a href="/">Rooms</a>
+        </div>
+      )}
       <div className="brand">
         <span>
           <FlagTriangleRight />
@@ -451,14 +443,16 @@ function Game({ client }: { client: GameClient }) {
           </button>
         ))}
       </div>
-      <aside className="mine paper">
-        <button className="ribbon" onClick={() => select(me)}>
-          <Flag i={me} />
-          {names[me]}
-          <span /> <small>YOU</small>
-        </button>
-        <Summary s={s} i={me} />
-      </aside>
+      {!spectator && (
+        <aside className="mine paper">
+          <button className="ribbon" onClick={() => select(me)}>
+            <Flag i={me} />
+            {names[me]}
+            <span /> <small>YOU</small>
+          </button>
+          <Summary s={s} i={me} />
+        </aside>
+      )}
       <aside className="market paper">
         <button className="ribbon" onClick={() => open("Market")}>
           <Store />
@@ -495,7 +489,8 @@ function Game({ client }: { client: GameClient }) {
               Transaction ↗
             </a>
           )}
-          <a href="?mock=1">Mock</a>
+          <a href="/">Rooms</a>
+          {spectator && <b>{s.phase === 3 ? "Finished" : "Watching"}</b>}
           {s.playing && (
             <button onClick={() => client.revoke().catch((e) => N(e.message))}>
               End session
@@ -508,24 +503,27 @@ function Game({ client }: { client: GameClient }) {
           Mock game · Go live
         </a>
       )}
-      <nav className="wood">
-        {actions.map((name, j) => {
-          const Icon = icons[j];
-          return (
-            <button
-              key={name}
-              className={mode === name ? "active" : ""}
-              onClick={() => (mode === name ? close() : open(name))}
-            >
-              <Icon />
-              {name}
-              {j === 2 &&
-                s.n.some((n, k) => k !== me && n.offers.length > 0) && <i />}
-            </button>
-          );
-        })}
-      </nav>
-      {s.damage &&
+      {!spectator && (
+        <nav className="wood">
+          {actions.map((name, j) => {
+            const Icon = icons[j];
+            return (
+              <button
+                key={name}
+                className={mode === name ? "active" : ""}
+                onClick={() => (mode === name ? close() : open(name))}
+              >
+                <Icon />
+                {name}
+                {j === 2 &&
+                  s.n.some((n, k) => k !== me && n.offers.length > 0) && <i />}
+              </button>
+            );
+          })}
+        </nav>
+      )}
+      {!spectator &&
+        s.damage &&
         (s.time > (s.resultSeconds ?? 60) - 10 || s.live) &&
         !mode && (
           <div className="result paper">
@@ -573,7 +571,7 @@ function Game({ client }: { client: GameClient }) {
                 <h3>Buy offers · {a.offers.length}/3</h3>
                 {offers(i)}
                 {!a.offers.length && <p>No open offers</p>}
-                {i !== me ? (
+                {spectator ? null : i !== me ? (
                   <>
                     <p>Tariff on your sales · {a.tariffs[me]}%</p>
                     <button
