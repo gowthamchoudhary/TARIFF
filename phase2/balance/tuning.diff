@@ -3,12 +3,12 @@
 @@ -23,2 +23,3 @@
  **Start.** $1,000, population 100, all levels 0. Players join with an alias. Bots fill empty nations.
 +Bot market bids for upgrade inputs stop at $160 per Energy and $100 per Chip, including earlier planned purchases.
- 
+
 @@ -29,3 +30,3 @@
  2. War, base damage 30
 -3. Climate 35, then War 35
 +3. Climate 50, then War 50
- 
+
 @@ -48,3 +49,3 @@
  **Winner.** Last nation standing, or highest score after round 3:
 -cash + goods at market price + 500 x Tech + 5 x population.
