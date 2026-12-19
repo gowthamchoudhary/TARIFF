@@ -17,7 +17,13 @@ const ttl=setting('WAITING_MINUTES',15,2,120)*60000
 const directory='target/rooms', file=directory+'/index.json'
 mkdirSync(directory,{recursive:true,mode:0o700})
 mkdirSync('target/deploy',{recursive:true,mode:0o700})
-const address=Keypair.fromSecretKey(Uint8Array.from(JSON.parse(readFileSync(env.ANCHOR_WALLET,'utf8')))).publicKey.toBase58()
+let address
+try{
+ address=Keypair.fromSecretKey(Uint8Array.from(JSON.parse(readFileSync(env.ANCHOR_WALLET,'utf8')))).publicKey.toBase58()
+}catch{
+ console.error('Missing or invalid devnet keeper wallet. Check the secret mount.')
+ process.exit(1)
+}
 console.log('NEXT_PUBLIC_KEEPER='+address)
 if(process.argv.includes('--address'))process.exit(0)
 const origins=(env.ORIGINS||'https://tarrrif-devnet.vercel.app').split(',')
@@ -26,9 +32,10 @@ let windowStart=Date.now(), requests=0
 function throttled(req){
  if(Date.now()-windowStart>=60000){attempts.clear();requests=0;windowStart=Date.now()}
  const ip=env.TRUST_CLOUDFLARE==='1'?req.headers['cf-connecting-ip']||req.socket.remoteAddress:req.socket.remoteAddress
+ if(++requests>40)return true
  const n=1+(attempts.get(ip)||0)
  attempts.set(ip,n)
- return ++requests>40||n>(env.TRUST_CLOUDFLARE==='1'?8:20)
+ return n>(env.TRUST_CLOUDFLARE==='1'?8:20)
 }
 const data=existsSync(file)?JSON.parse(readFileSync(file,'utf8')):{rooms:[],created:[]}
 const children=new Map()
@@ -86,6 +93,7 @@ function clean(){
 }
 function validate({wallet,mode,at,nonce,signature}){
  if(!['solo','invite'].includes(mode)||!Number.isSafeInteger(at)||Math.abs(Date.now()-at)>120000||!/^[a-f0-9-]{36}$/.test(nonce))return false
+ if([wallet,mode,nonce,signature].some(v=>typeof v!=='string'))return false
  const key=new PublicKey(wallet)
  if(key.toBase58()!==wallet)return false
  const bytes=Buffer.concat([Buffer.from('302a300506032b6570032100','hex'),key.toBuffer()])
@@ -94,6 +102,7 @@ function validate({wallet,mode,at,nonce,signature}){
 }
 const view=({id,state,mode,wallet,created})=>({id,state,mode,creator:wallet,created})
 function create(body,reply){
+ if(!body||Object.keys(body).sort().join(',')!=='at,mode,nonce,signature,wallet')return reply(400,{error:'Expected only a signed room request.'})
  if(!validate(body))return reply(401,{error:'Expired or invalid wallet signature. Check the clock and retry.'})
  const {wallet,mode,nonce}=body
  const prev=data.rooms.find(r=>r.wallet===wallet&&(r.nonce===nonce||active(r)))
