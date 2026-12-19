@@ -2,7 +2,7 @@
 
 [Play on Solana Devnet](https://tarrrif-devnet.vercel.app/) ? [Wallet-free mock](https://tarrrif-devnet.vercel.app/?mock=1) ? [Match screenshots and receipts](https://tarrrif-devnet.vercel.app/match.html)
 
-Eight nations compete through trade, climate strikes and war on a zoomable 3D map. Choose a nation with Phantom on Devnet, or use **Play vs bots** to take a free seat automatically. Other people can join the public lobby before the countdown ends. Empty seats play as builders, traders or hoarders. See [bot balance results](phase2/BALANCE.md).
+Eight nations compete through trade, climate strikes and war on a zoomable 3D map. Connect Phantom on Devnet. **Play vs bots** creates a fresh room. **Invite** creates a shareable link and starts a countdown after two players join. **Watch** opens a public room without a wallet. Append &watch=1 to a ?room=<room-id> link for spectator mode. Room links are public. Empty seats play as builders, traders or hoarders. See [bot balance results](phase2/BALANCE.md).
 
 **Demo video** ? recording link to be added.
 
@@ -24,7 +24,7 @@ Bots cap market purchases for Green at 160 per Energy and Tech at 100 per Chip. 
 
 The Anchor program in phase2 owns the game rules. Devnet stores the lobby directory, game, market and eight nation accounts. The keeper delegates the ten match accounts to a MagicBlock Ephemeral Rollup in Asia. The phase4 Next.js and Three.js client subscribes to rollup accounts over WebSockets and recovers snapshots over HTTP. Live and mock modes share GameClient.
 
-MagicBlock VRF supplies a draw during each intermission before war. Pairs are locked at round start. Session keys are implemented in the game program. The wallet authorizes an in-memory signer for up to one hour of gameplay on its nation. Reconnect after a reload or revoke with End session. The keeper can act only for unclaimed seats.
+MagicBlock VRF supplies a draw during each intermission before war. Pairs are locked at round start. Session keys are implemented in the game program. The wallet authorizes a signer for up to one hour of gameplay on its nation. The tab keeps this temporary key in sessionStorage per match. Use a trusted device. Refresh in the same tab to resume or reconnect with the original wallet if prompted. Use End session to revoke. The keeper can act only for unclaimed seats.
 
 The keeper commits and compares all ten accounts with devnet. It issues a single zero-decimal Token-2022 trophy with revoked mint authority to the winner. Bot awards go to the keeper wallet. The next lobby opens after verification.
 
@@ -36,7 +36,7 @@ The keeper commits and compares all ten accounts with devnet. It issues a single
 
 ## Run locally
 
-With Node 24, from phase4 run npm ci, npm run land, npm test and npm run dev. Open http://localhost:3000 or append ?mock=1. The default build follows the public devnet directory. Wallet network reporting varies. Select Devnet manually if needed. [Devnet faucet](https://faucet.solana.com/).
+With Node 24, from phase4 run npm ci, npm run land, npm test and npm run dev. Open http://localhost:3000 or append ?mock=1. For rooms set NEXT_PUBLIC_KEEPER_URL to the keeper origin and NEXT_PUBLIC_KEEPER to its public address in phase4/.env.local before startup. The supervisor runs one worker per active room with a default cap of three. See the [Blitz test report](phase2/BLITZ_TESTS.md). Wallet network reporting varies. Select Devnet manually if needed. [Devnet faucet](https://faucet.solana.com/).
 
 From phase2 with Rust and Node installed, run
 
@@ -49,6 +49,6 @@ From phase2 with Rust and Node installed, run
     node tournament.mjs 2027 100 target/results.csv
     PROBE=1 node tournament.mjs 2027 100 target/probe.csv
 
-See [keeper hosting and secrets](phase2/HOSTING.md) for automatic rotation and [single-match commands](phase4/PHASE5.md) for manual playtesting. Never run both against one active directory. [Earlier engine notes](phase2/RUN.md) and [Explorer receipts](phase2/EXPLORER.md) describe the initial integration.
+See [keeper hosting and secrets](phase2/HOSTING.md) for multi-room deployment and [single-match commands](phase4/PHASE5.md) for manual playtesting. Never run both against one active directory. [Earlier engine notes](phase2/RUN.md) and [Explorer receipts](phase2/EXPLORER.md) describe the initial integration.
 
 Phase 1 adapts [MagicBlock's counter example](https://github.com/magicblock-labs/magicblock-engine-examples/tree/788f335995f744d69cb31c773ce261b9649957a4/counter/anchor). See LICENSE-MagicBlock.
