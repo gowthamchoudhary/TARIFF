@@ -5,7 +5,7 @@ const json = path => JSON.parse(readFileSync(path,'utf8'))
 const idl = json(process.env.TARRRIF_IDL || '../phase4/app/idl.json')
 const programId = new PublicKey(idl.address)
 const payer = Keypair.fromSecretKey(Uint8Array.from(json(process.env.ANCHOR_WALLET)))
-const base = new Connection('https://api.devnet.solana.com','confirmed')
+const base = new Connection(process.env.DEVNET_RPC || 'https://api.devnet.solana.com','confirmed')
 const rollup = new Connection('https://devnet-as.magicblock.app/','confirmed')
 import {appendFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
@@ -33,7 +33,7 @@ function ix(name,accounts={},bytes=[]){
 async function send(c,label,instructions,signers=[payer]){
  const t=new Transaction().add(...instructions)
  const sig=await c.sendTransaction(t,signers)
- const entry={label,rpc:c.rpcEndpoint,sig,game:game.toBase58()}
+ const entry={label,rpc:c===base?'devnet':c.rpcEndpoint,sig,game:game.toBase58()}
  console.log(label,sig)
  appendFileSync(process.env.TARRRIF_RECEIPTS || 'transactions.jsonl',JSON.stringify(entry)+'\n')
  for(let i=0;i<90;i++){
