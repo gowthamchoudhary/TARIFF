@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { LiveGameClient, lookup, txLink } from "./live";
 import { Rooms, request, roomId, Share, type Room } from "./rooms";
 import { difficulties } from "./modes";
-import { names } from "./game";
+import { goods, names } from "./game";
 import { Flag, Good } from "./symbols";
 import {
   Wallet,
@@ -112,13 +112,13 @@ function Match({
         <h1>TARRRIF</h1>
         <p role="status">{error || progress}</p>
         {room?.mode === "invite" && <Share id={room.id} />}
-        <a href="/">Rooms</a>
+        <a href="/?rooms=1">Rooms</a>
         {error && (
           <button className="primary" onClick={() => location.reload()}>
             Retry
           </button>
         )}
-        <a href="/">All rooms</a>
+        <a href="/?rooms=1">All rooms</a>
       </div>
     </main>
   );
@@ -174,19 +174,13 @@ function Lobby({
   const joined = !!s.playing && mine;
   const count = s.n.filter((n) => !n.bot).length;
   const [notice, notify] = useState("");
-  async function action(quick = false) {
+  async function action() {
     B(true);
     E("");
     try {
       if (!s.connected) await client.connect();
       const warning = await client.walletCheck();
       notify(warning);
-      if (warning && quick && !s.connected) {
-        E(
-          "Check the balance notice below. You may continue with sponsored play.",
-        );
-        return;
-      }
       if (
         room?.mode === "solo" &&
         room.creator !== client.wallet.publicKey?.toBase58()
@@ -194,18 +188,11 @@ function Lobby({
         throw Error(
           "This solo room belongs to another wallet. Watch it or open your own room.",
         );
-      if (quick && !mine) {
-        const free =
-          seat >= 0 && s.n[seat].bot ? seat : s.n.findIndex((n) => n.bot);
-        if (free < 0 || s.phase)
-          throw Error("Lobby is full or already playing. Try the next lobby.");
-        const name =
-          alias.trim() ||
-          "Captain " + client.wallet.publicKey!.toBase58().slice(0, 4);
-        S(free);
-        A(name);
-        await client.claim(free, name);
-      } else if (s.connected) await client.claim(seat, alias);
+      if (s.connected) {
+        if (!mine && (seat < 0 || !s.n[seat]?.bot))
+          throw Error("Choose an available nation.");
+        await client.claim(seat, alias);
+      }
     } catch (e) {
       const msg = (e as Error).message;
       E(
@@ -226,18 +213,17 @@ function Lobby({
     localStorage.setItem("tarrrif-tour", "1");
     showGuide(false);
   }
-  const fast = room?.mode === "solo" && !mine && !joined && !s.phase && (
-    <button
-      className="quick"
-      disabled={busy || s.stale}
-      onClick={() => {
-        dismiss();
-        void action(true);
-      }}
-    >
-      Claim first free nation
-    </button>
-  );
+  useEffect(() => {
+    if (!mine && seat >= 0 && !s.n[seat]?.bot) {
+      S(-1);
+      E("That nation has been claimed. Pick another free nation.");
+    }
+  }, [seat, mine, s.n]);
+  const owner = client.wallet.publicKey?.toBase58();
+  useEffect(() => {
+    if (owner && s.connected)
+      A((a) => a || localStorage.getItem("tarrrif:alias:" + owner) || "");
+  }, [owner, s.connected]);
   if (((joined || client.watch) && s.phase !== 0) || s.phase === 3)
     return <>{play(client)}</>;
   return (
@@ -245,7 +231,7 @@ function Lobby({
       <World
         s={s}
         selected={-1}
-        open={(i) => s.n[i].bot && S(i)}
+        open={(i) => !busy && !mine && !s.phase && s.n[i].bot && S(i)}
         controls={controls}
       />
       <div className="veil" />
@@ -259,7 +245,7 @@ function Lobby({
             <div className="recovery" role="alert">
               {waitingIssue}
               <button onClick={() => location.reload()}>Retry</button>
-              <a href="/">Rooms</a>
+              <a href="/?rooms=1">Rooms</a>
             </div>
           )}
           {room?.mode === "invite" && <Share id={room.id} />}
@@ -267,7 +253,7 @@ function Lobby({
             <>
               <h2>Watching · Waiting for players</h2>
               <p>{count} of 8 seats claimed. The map opens automatically.</p>
-              <a href="/">Rooms</a>
+              <a href="/?rooms=1">Rooms</a>
             </>
           ) : guide ? (
             <>
@@ -286,16 +272,15 @@ function Lobby({
                 <h3>3 · Win the trophy</h3>Stay alive. Cash, goods at
                 liquidation value, population and Tech determine your score.
               </div>
-              {fast}
               <p>
-                Quick start uses Phantom on Devnet and takes a free seat in the
-                room. Invite links let others join before the start.
+                Pick any available nation. Bots run the unclaimed nations when
+                play begins.
               </p>
               <button className="primary" onClick={dismiss}>
                 Choose my nation
               </button>
               <footer>
-                <a href="/">All rooms</a>
+                <a href="/?rooms=1">All rooms</a>
                 <a href="https://phantom.com/" target="_blank" rel="noreferrer">
                   Get Phantom ↗
                 </a>
@@ -346,18 +331,33 @@ function Lobby({
                   />
                 </label>
               )}
+              {!mine && !s.phase && (
+                <p role="status">
+                  {seat < 0
+                    ? "Pick a free nation. Bots play the remaining seats."
+                    : names[seat] +
+                      " produces " +
+                      goods[seat >> 1] +
+                      ". Confirm below to claim it."}
+                </p>
+              )}
               <div className="seats">
                 {names.map((name, i) => (
                   <button
                     key={i}
                     className={(mine ? s.me : seat) === i ? "chosen" : ""}
-                    disabled={!!mine || !s.n[i].bot || s.phase !== 0}
+                    aria-pressed={(mine ? s.me : seat) === i}
+                    disabled={busy || !!mine || !s.n[i].bot || s.phase !== 0}
                     onClick={() => S(i)}
                   >
                     <Flag i={i} />
                     <div>
                       {name}
-                      <small>{s.n[i].bot ? "Bot · free" : s.n[i].alias}</small>
+                      <small>
+                        {s.n[i].bot
+                          ? goods[i >> 1] + (s.phase ? " / Bot" : " / Free")
+                          : s.n[i].alias}
+                      </small>
                     </div>
                     <Good i={i >> 1} />
                   </button>
@@ -407,7 +407,6 @@ function Lobby({
                   </p>
                 </>
               )}
-              {fast}
               {notice && <p role="status">{notice}</p>}
               {(notice || error) && (
                 <a
@@ -442,7 +441,7 @@ function Lobby({
                 </p>
               )}
               <footer>
-                <a href="/">Rooms</a>
+                <a href="/?rooms=1">Rooms</a>
                 <button onClick={() => showGuide(true)}>How to play</button>
                 {s.connected ? (
                   <button
