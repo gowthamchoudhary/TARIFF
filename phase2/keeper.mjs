@@ -7,9 +7,12 @@ const arg = (key, fallback) => {
   const i = process.argv.indexOf('--' + key)
   return i < 0 ? fallback : Number(process.argv[i + 1])
 }
+const managed = process.env.ROOM_FILE
+const status = (state) => process.send?.({state})
+if(managed) process.on('disconnect',()=>process.exit(1))
 const demo = process.argv.includes('--demo'),
   privateRun = process.argv.includes('--practice'),
-  file = privateRun ? 'target/practice.json' : 'target/current-match.json'
+  file = managed || (privateRun ? 'target/practice.json' : 'target/current-match.json')
 let config
 function save() {
   writeFileSync(file + '.tmp', JSON.stringify(config), { mode: 0o600 })
@@ -76,40 +79,31 @@ const run = (label, list, signers = [payer, host]) =>
 async function setup() {
   const rows = await base.getMultipleAccountsInfo(pdas)
   if (!rows[8]) await send(base, 'create', [ix('create')], [payer, host])
-  for (let i = 0; i < 8; i++) {
-    if (rows[i]) continue
-    const b = Buffer.from(style(i, seed) + ' ' + (i + 1))
-    await send(
-      base,
-      'bot ' + i,
-      [
-        ix('join', { player: payer.publicKey, nation: pdas[i] }, [
-          i,
-          b.length,
-          0,
-          0,
-          0,
-          ...b,
-          1,
-        ]),
-      ],
-      [payer, host],
-    )
+  // Batch small setup instructions to limit devnet requests. A restart skips
+  // initialized or already delegated accounts, even after partial setup.
+  const joins=[]
+  for(let i=0;i<8;i++){
+    if(rows[i])continue
+    const b=Buffer.from(style(i,seed)+' '+(i+1))
+    joins.push(ix('join',{player:payer.publicKey,nation:pdas[i]},[i,b.length,0,0,0,...b,1]))
   }
-  for (let i = 0; i < 10; i++) {
-    if (rows[i] && !rows[i].owner.equals(programId)) continue
-    await send(base, 'delegate ' + i, [delegate(i)], [payer, host])
+  while(joins.length)await send(base,'seat bots',joins.splice(0,4),[payer,host])
+  const delegates=[]
+  for(let i=0;i<10;i++){
+    if(!rows[i]||rows[i].owner.equals(programId)) delegates.push(delegate(i))
   }
+  while(delegates.length)await send(base,'delegate',delegates.splice(0,2),[payer,host])
   for (let i = 0; i < 60; i++) {
     const active = await rollup.getMultipleAccountsInfo(pdas)
     if (active.every((a) => a?.owner.equals(programId))) break
+    if(i===59)throw Error("Rollup delegation pending")
     await sleep(1000)
   }
   const lengths = Buffer.alloc(4)
   lengths.writeUInt16LE(trade)
   lengths.writeUInt16LE(results, 2)
   await run('configure', [ix('configure', {}, lengths)])
-  if (!privateRun)
+  if (!privateRun && !managed)
     await send(base, 'announce', [ix('announce', { directory })], [payer, host])
   config.open = true
   save()
@@ -120,16 +114,20 @@ if (!config.open) {
   await setup()
 }
 console.log('Lobby ready ?host=' + host.publicKey.toBase58(), trade, results)
-let deadline,
-  last = -1
+let deadline=config.deadline, last=config.last??-1
 for (;;) {
   try {
     const s = await read()
+    status(['waiting','in progress','in progress','settling'][s.phase])
     if (!s.phase) {
       const n = (await rollup.getMultipleAccountsInfo(pdas.slice(0, 8))).filter(
         (a) => a?.data.subarray(40, 72).some(Boolean),
       ).length
-      if (privateRun || n >= min) deadline ??= s.now + wait
+      if ((privateRun || n >= min) && deadline===undefined){
+        deadline = s.now + wait
+        config.deadline=deadline
+        save()
+      }
       if (deadline !== undefined && s.now >= deadline)
         await run('start 1', [ix('start')])
       else await sleep(1500)
@@ -140,6 +138,7 @@ for (;;) {
         const tick = s.round * 8 + beat
         if (tick > last) {
           last = tick
+          if(managed){config.last=tick;save()}
           const moves = instructions(s, beat, seed, { ix, pdas, host })
           // Split by actor so one stale offer cannot roll back another bot.
           const batches = []
@@ -196,7 +195,8 @@ for (;;) {
       await sleep(10000)
     }
   } catch (e) {
-    console.error(e.message)
+    status('retrying')
+    console.error(e.message.slice(0,200))
     await sleep(3000)
   }
 }
