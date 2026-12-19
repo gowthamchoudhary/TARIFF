@@ -347,7 +347,12 @@ function Game({ client }: { client: GameClient }) {
       );
       close();
     } catch (e) {
-      N((e as Error).message);
+      const message = (e as Error).message;
+      N(
+        /rpc|fetch|network|timeout|429|503|blockhash/i.test(message)
+          ? "RPC unavailable. Check Explorer, then reconnect before retrying."
+          : message,
+      );
     } finally {
       B(false);
     }
@@ -780,7 +785,7 @@ function Game({ client }: { client: GameClient }) {
                 )}
                 <button
                   className="primary"
-                  disabled={busy || !trade || !my.pop || !!s.stale}
+                  disabled={busy || !trade || !my.pop || !!s.stale || !!s.stuck}
                   onClick={submit}
                 >
                   {!trade
