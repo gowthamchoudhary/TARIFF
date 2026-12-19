@@ -16,13 +16,29 @@ Open **How to play** to revisit the guide. Round one tips use your current inven
 
 India uses a simplified [DataMeet boundary](https://github.com/datameet/maps/tree/master/Country). See [map credits](phase4/README.md).
 
+## Match settings
+
+Choose 3, 5 or 10 rounds before **Play vs bots** or **Invite**. Everyone in the room shares the same settings. The signed request includes both choices. The keeper confirms them in the game account before opening the lobby. Earlier games default to 3 rounds on Normal.
+
+| Difficulty | Climate | War | Final climate, then war |
+| --- | ---: | ---: | ---: |
+| Easy | 10 | 20 | 40 each |
+| Normal | 20 | 30 | 50 each |
+| Hard | 30 | 40 | 60 each |
+
+The first round is climate, then war. Alternate until the last round, when both hit. For example, in a five-round game you face climate, war, climate, war, then both. A ten-round game draws pairs for rounds 2, 4, 6, 8 and 10. Everyone gets the same base damage settings. Difficulty leaves prices, bot styles and the score formula unchanged. The original balance study covers the three-round Normal preset.
+
 ## Rules
 
 * Begin with 1,000 cash and 100 people. At each round start, a nation produces one unit of its specialty per ten people. India and Brazil produce Food, USA and Saudi Arabia Energy, China and Australia Minerals, Taiwan and Japan Chips.
 * Market prices start at 50. Buy at the current price and raise it by 5. Selling lowers the price by 5 before paying. Bounds are 10 and 200. A buy offer locks cash until filled or refunded at strike time. The buyer sets a seller-specific tariff of 0%, 10% or 25%. A seller can cap the accepted tariff.
 * Spend two Food for ten people up to 150. Four Energy, Minerals or Chips buy one level of Green, Shield or Tech respectively, up to three levels.
-* Round one brings climate damage of 20. Round two brings war damage of 30. Round three applies climate 50 then war 50. Green reduces climate damage by Green times population divided by ten. War compares Shield times population. The weaker nation loses people and a fifth of each good. Its Shield power divided by ten reduces damage. Ties take half damage each. An unpaired nation sits out.
+* Green reduces climate damage by Green times population divided by ten. War compares Shield times population. The weaker nation loses people and a fifth of each good. Its Shield power divided by ten reduces damage. Ties take half damage each. An unpaired nation sits out.
 * Zero population eliminates a nation. Survivors split its goods in whole units. Highest surviving score wins. Add cash, the proceeds of liquidating inventory unit by unit, five per person and 350 per Tech level. Earlier seat wins equal scores. With no survivors there is no trophy.
+
+## Why prices change
+
+Each good has its own shared market. Buying two Energy at an initial quote of 50 costs 50 + 55 and moves the quote to 60. Selling both immediately pays 55 + 50. If a rival buys one before you sell, the quote reaches 65 and selling your two pays 60 + 55. You earn 10 in that example. Another seller can push prices down instead. Production adds inventory directly, and negotiated offers settle separately. Neither moves the market quote. Prices persist across rounds.
 
 ## Balance check
 
