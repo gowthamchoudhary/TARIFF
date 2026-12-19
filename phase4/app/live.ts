@@ -62,6 +62,8 @@ export class LiveGameClient implements GameClient {
   private key = "";
   private claimed = -1;
   private lastGood = 0;
+  private chainTime = 0;
+  private lastTick = 0;
   private wsCount = 0;
   private seq = 0;
   constructor(
@@ -250,6 +252,10 @@ export class LiveGameClient implements GameClient {
     this.deadline = Math.max(0, (phase === 1 ? end : results) - now);
     this.syncedAt = performance.now();
     this.lastGood = Date.now();
+    if (this.chainTime !== now) {
+      this.chainTime = now;
+      this.lastTick = this.lastGood;
+    }
     const time =
       phase === 1 ? 60 + this.deadline : phase === 2 ? this.deadline : 0;
     const delta = prices.map((p, i) =>
@@ -278,7 +284,10 @@ export class LiveGameClient implements GameClient {
       playing,
       stale: false,
       stuck:
-        (phase === 1 && now > end + 15) || (phase === 2 && now > results + 20),
+        ((phase === 1 || phase === 2) &&
+          this.lastGood - this.lastTick > 20000) ||
+        (phase === 1 && now > end + 15) ||
+        (phase === 2 && now > results + 20),
       ws: this.wsCount,
       tradeSeconds: game.readUInt16LE(173),
       resultSeconds: game.readUInt16LE(175),

@@ -462,3 +462,21 @@
     font-size: 14px;
   }
 }
+
+.roomhome .join label {
+  display: grid;
+  gap: 6px;
+}
+.roomhome .join label input {
+  width: 100%;
+}
+.join > .share:first-child {
+  margin-top: 0;
+  padding-top: 12px;
+}
+.share + .ribbon {
+  margin-top: 0;
+}
+.recovery button {
+  cursor: pointer;
+}

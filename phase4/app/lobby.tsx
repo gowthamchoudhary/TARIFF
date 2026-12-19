@@ -84,7 +84,11 @@ function Match({
             ),
           ),
         ]);
-        if (!watch && !disposed) await c.restore();
+        if (!watch && !disposed)
+          await Promise.race([
+            c.restore(),
+            new Promise((resolve) => setTimeout(resolve, 8000)),
+          ]);
         if (!disposed) set(c);
       } catch (e) {
         if (!disposed)
@@ -137,6 +141,33 @@ function Lobby({
     [error, E] = useState(""),
     [busy, B] = useState(false);
   const controls = useRef<MapControls | null>(null);
+  const [waitingIssue, setWaitingIssue] = useState("");
+  useEffect(() => {
+    if (!room || s.phase) return;
+    let disposed = false;
+    const interval = setInterval(async () => {
+      try {
+        const status = await request("/rooms/" + room.id);
+        if (!disposed)
+          setWaitingIssue(
+            status.state === "expired"
+              ? "This room expired. Open a fresh room."
+              : status.state === "retrying"
+                ? "Keeper reconnecting. Please wait or retry this room."
+                : "",
+          );
+      } catch {
+        if (!disposed)
+          setWaitingIssue(
+            "Keeper unreachable. Check your connection and retry.",
+          );
+      }
+    }, 12000);
+    return () => {
+      disposed = true;
+      clearInterval(interval);
+    };
+  }, [room, s.phase]);
   const mine =
     s.connected && client.wallet.publicKey?.toBase58() === s.n[s.me].owner;
   const joined = !!s.playing && mine;
@@ -147,7 +178,14 @@ function Lobby({
     E("");
     try {
       if (!s.connected) await client.connect();
-      notify(await client.walletCheck());
+      const warning = await client.walletCheck();
+      notify(warning);
+      if (warning && quick && !s.connected) {
+        E(
+          "Check the balance notice below. You may continue with sponsored play.",
+        );
+        return;
+      }
       if (
         room?.mode === "solo" &&
         room.creator !== client.wallet.publicKey?.toBase58()
@@ -216,6 +254,13 @@ function Lobby({
           TARRRIF
         </div>
         <div className="paper join">
+          {waitingIssue && (
+            <div className="recovery" role="alert">
+              {waitingIssue}
+              <button onClick={() => location.reload()}>Retry</button>
+              <a href="/">Rooms</a>
+            </div>
+          )}
           {room?.mode === "invite" && <Share id={room.id} />}
           {client.watch ? (
             <>
@@ -379,7 +424,16 @@ function Lobby({
               )}
               {(error || s.stale) && (
                 <p role="alert">
-                  {s.stale ? "Reconnecting to the rollup…" : error}
+                  {s.stale ? (
+                    <span>
+                      Rollup disconnected.{" "}
+                      <button onClick={() => location.reload()}>
+                        Retry connection
+                      </button>
+                    </span>
+                  ) : (
+                    error
+                  )}
                 </p>
               )}
               <footer>
