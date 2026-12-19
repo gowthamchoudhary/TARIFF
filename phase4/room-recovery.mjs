@@ -66,7 +66,7 @@ try {
       },
     };
   });
-  await c.goto(new URL(url).origin);
+  await c.goto(new URL(url).origin + "/?rooms=1");
   await c.locator(".quick").click();
   await c.getByText(/Wrong network/).waitFor();
   console.log("Network warning visible");
