@@ -41,7 +41,6 @@ import {
   colors,
   GameClient,
   Snapshot,
-  mockClient,
   score,
   ranking,
 } from "./game";
@@ -167,18 +166,12 @@ function Clouds() {
   );
 }
 export default function Page() {
-  const [client] = useState(mockClient);
-  const [mock, setMock] = useState<boolean>();
-  useEffect(
-    () => setMock(new URLSearchParams(location.search).get("mock") === "1"),
-    [],
-  );
-  if (mock === undefined)
-    return <main className="waiting">Opening TARRRIF…</main>;
-  return mock ? (
-    <Game client={client} />
-  ) : (
+  const [ready, setReady] = useState(false);
+  useEffect(() => setReady(true), []);
+  return ready ? (
     <Welcome play={(live) => <Game client={live} />} />
+  ) : (
+    <main className="waiting">Opening TARRRIF…</main>
   );
 }
 function NextLobby({ client }: { client: LiveGameClient }) {
@@ -502,12 +495,7 @@ function Game({ client }: { client: GameClient }) {
             </button>
           )}
         </div>
-      ) : (
-        <a className="status" href="?">
-          <span />
-          Mock game · Go live
-        </a>
-      )}
+      ) : null}
       {!spectator && (
         <nav className="wood">
           {actions.map((name, j) => {

@@ -1,14 +1,8 @@
-﻿# TARRRIF Phase 4
+﻿# TARRRIF live client
 
-A local mock game built in Next.js, React Three Fiber and Three.js. No private keys, RPC or wallet are needed. Use Node 24 and npm ci, then npm run dev. For production, run npm run build followed by npm start. The Windows production preview runs at http://127.0.0.1:3096. For browser checks set PORT=3096 or run the dev preview on port 3094.
+See the [project setup](../README.md) for Devnet configuration. All playable routes use LiveGameClient. Local simulations are for tests only.
 
-## Playing
-
-Drag the map and zoom using the mouse wheel, two fingers, or the controls. Tap a country or shield, then close the panel to restore the previous camera. India is the local player. To see a transfer, open Offer, select the US order, and accept its 10% tariff. To test rejection, set the maximum to 0% first. Reloading resets the mock game.
-
-The subscription and command contract lives in app/game.ts. Page creates a mock client and passes it to Game. Replace that factory in Phase 5, preserve getSnapshot identity between notifications, and route act through the program. The mock uses a fixed US order and deterministic war pairs. The trophy is visual only.
-
-## Geometry
+## Map
 
 land.mjs generates public/world.json from world-atlas countries-50m. The default India and Antarctica features are excluded before decoding. The committed region.json contains projected coordinates, simplified from [DataMeet india-soi.geojson](https://github.com/datameet/maps/tree/master/Country) (Census 2011 / Survey of India via DataMeet, CC BY-SA 2.5 / ODbL, same terms for adapted data). Neighboring world-atlas polygons were clipped and enclosed border gaps filled. This is a game visualization.
 
