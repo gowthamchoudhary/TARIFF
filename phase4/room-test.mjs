@@ -60,12 +60,22 @@ async function profile(id) {
     const msg = Buffer.from(arr);
     assert.equal(new URL(page.url()).origin, new URL(url).origin);
     const [title, mode, owner, at, nonce] = msg.toString().split("\n");
+    if (title === new URL(url).origin) {
+      assert.equal(mode, "Sign in to TARRRIF on Solana Devnet");
+      assert.equal(
+        owner,
+        "View your matches. This does not authorize transactions.",
+      );
+      assert.equal(at, key.publicKey.toBase58());
+      return [...sign(null, msg, pair.privateKey)];
+    }
     assert.equal(title, "TARRRIF devnet room");
     assert.equal(mode, "solo");
     assert.equal(owner, key.publicKey.toBase58());
     assert(Math.abs(Date.now() - Number(at)) < 30000 && nonce.length === 36);
     return [...sign(null, msg, pair.privateKey)];
   });
+  await page.addInitScript(() => localStorage.setItem("tarrrif:guide:v1", "1"));
   await page.addInitScript(
     (pub) => {
       if (!location.search.includes("intro=1"))
@@ -156,6 +166,12 @@ try {
       .filter(Boolean)
       .map((p) => p.waitForSelector(".livebar", { timeout: 60000 })),
   );
+  if (solo) {
+    await a.waitForSelector(".coach");
+    await a.setViewportSize({ width: 1560, height: 900 });
+    await a.waitForTimeout(1800);
+    await a.screenshot({ path: "proof/india-world.png" });
+  }
   const watch = await contexts.at(-1).newPage();
   await watch.goto(a.url() + "&watch=1");
   await watch.waitForSelector(".livebar b");
@@ -166,6 +182,13 @@ try {
   await a.setViewportSize({ width: 390, height: 844 });
   await a.waitForTimeout(1500);
   await a.screenshot({ path: "proof/room-phone.png" });
+  if (solo) {
+    const coach = await a.locator(".coach").boundingBox();
+    const receipts = await a.locator(".livebar").boundingBox();
+    assert(coach && receipts && coach.y + coach.height < receipts.y);
+    await a.locator(".coach button").first().click();
+    await a.waitForSelector(".panel");
+  }
   assert.match(await a.locator(".mine").innerText(), /India/i);
   const game = await a.locator(".livebar a").first().getAttribute("href");
   await a.reload();
@@ -189,6 +212,17 @@ try {
   );
   assert.equal(await a.evaluate(() => window.approvals), 0);
   await a.screenshot({ path: "proof/refreshed.png" });
+  if (solo) {
+    const room = new URL(a.url()).searchParams.get("room");
+    await a.evaluate(() => {
+      localStorage.clear();
+      sessionStorage.clear();
+    });
+    await a.goto(new URL(url).origin);
+    await a.getByText("Sign in with Phantom", { exact: true }).click();
+    await a.locator('.passport a[href*="' + room + '"]').waitFor();
+    console.log("Account restored", await a.locator(".passport").innerText());
+  }
 } finally {
   for (const c of contexts) await c.close();
 }

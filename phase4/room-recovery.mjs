@@ -50,6 +50,7 @@ try {
   console.log("Reconnected, watch only");
   const c = await browser.newPage({ viewport: { width: 390, height: 844 } });
   await c.addInitScript(() => {
+    localStorage.setItem("tarrrif:guide:v1", "1");
     window.isPhantomInstalled = true;
     window.phantom = {
       solana: {
