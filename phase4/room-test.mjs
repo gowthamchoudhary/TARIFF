@@ -118,11 +118,17 @@ async function profile(id) {
   const solo = process.argv.includes("solo");
   if (solo) {
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.waitForSelector(".roomhome");
+    await page.getByText("Sign up", { exact: true }).click();
+    await page.getByPlaceholder("Your name").fill(id);
+    await page.getByText("Sign up with Phantom", { exact: true }).click();
+    await page.getByText("Skip to rooms", { exact: true }).click();
+    await page.waitForSelector(".passport");
     if (process.argv.includes("hard5")) {
-      await page.getByRole("button",{name:"5 rounds",exact:true}).click();
-      await page.getByRole("button",{name:"Hard",exact:true}).click();
-      await page.locator(".matchOptions").screenshot({path:"proof/hard5.png"});
+      await page.getByRole("button", { name: "5 rounds", exact: true }).click();
+      await page.getByRole("button", { name: "Hard", exact: true }).click();
+      await page
+        .locator(".matchOptions")
+        .screenshot({ path: "proof/hard5.png" });
     }
     await page.screenshot({ path: "proof/rooms-home.png" });
     await page.locator(".roomhome .quick").click();
@@ -148,10 +154,15 @@ async function profile(id) {
     (await page.getByText("Connect Phantom", { exact: true }).count())
   )
     await page.getByText("Connect Phantom", { exact: true }).click();
+  assert.equal(await page.locator(".seats .chosen").count(), 0);
+  if (solo)
+    await page.waitForFunction(
+      () => document.querySelector(".join input")?.value === "Indigo",
+    );
   await page.getByPlaceholder("Your name").fill(id);
   await page
     .locator(".seats button")
-    .nth(id === "Indigo" ? 0 : 2)
+    .nth(id === "Indigo" ? 1 : 2)
     .click();
   await page.getByText("Join & authorize session", { exact: true }).click();
   await page.waitForSelector(".joined,.join [role=alert]:visible");
@@ -159,9 +170,9 @@ async function profile(id) {
     throw Error(await page.locator(".join [role=alert]").innerText());
   await shot(id + "-joined");
   console.log(id, "joined");
-  if(process.argv.includes("hard5")) {
-    assert.match(await page.locator(".joininfo").innerText(),/5 rounds/);
-    assert.match(await page.locator(".join").innerText(),/Hard/);
+  if (process.argv.includes("hard5")) {
+    assert.match(await page.locator(".joininfo").innerText(), /5 rounds/);
+    assert.match(await page.locator(".join").innerText(), /Hard/);
   }
   return page;
 }
@@ -179,7 +190,7 @@ try {
     await a.waitForSelector(".coach");
     await a.setViewportSize({ width: 1560, height: 900 });
     await a.waitForTimeout(1800);
-    await a.screenshot({ path: "proof/india-world.png" });
+    await a.screenshot({ path: "proof/brazil-world.png" });
   }
   const watch = await contexts.at(-1).newPage();
   await watch.goto(a.url() + "&watch=1");
@@ -198,11 +209,11 @@ try {
     await a.locator(".coach button").first().click();
     await a.waitForSelector(".panel");
   }
-  assert.match(await a.locator(".mine").innerText(), /India/i);
+  assert.match(await a.locator(".mine").innerText(), /Brazil/i);
   const game = await a.locator(".livebar a").first().getAttribute("href");
   await a.reload();
   await a.waitForSelector(".livebar", { timeout: 30000 });
-  assert.match(await a.locator(".mine").innerText(), /India/i);
+  assert.match(await a.locator(".mine").innerText(), /Brazil/i);
   assert.equal(
     await a.locator(".livebar a").first().getAttribute("href"),
     game,
@@ -228,7 +239,8 @@ try {
       sessionStorage.clear();
     });
     await a.goto(new URL(url).origin);
-    await a.getByText("Sign in with Phantom", { exact: true }).click();
+    await a.getByText("Log in", { exact: true }).click();
+    await a.getByText("Skip to rooms", { exact: true }).click();
     await a.locator('.passport a[href*="' + room + '"]').waitFor();
     console.log("Account restored", await a.locator(".passport").innerText());
   }
