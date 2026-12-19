@@ -276,3 +276,189 @@
   font: 20px var(--title);
   margin: 14px 0 4px;
 }
+
+.roomhome {
+  background: radial-gradient(
+    ellipse at 50% 24%,
+    #74dcdf,
+    #0f90b7 60%,
+    #04648a
+  );
+}
+.roomhome .join {
+  padding-bottom: 18px;
+}
+.roomhome summary {
+  padding: 12px 0;
+  font-weight: 900;
+  cursor: pointer;
+}
+.roomhome label {
+  display: block;
+  margin: 12px auto 5px;
+}
+.roomhome .primary,
+.roomhome .quick {
+  margin: 6px auto;
+  min-height: 48px;
+}
+.roomlinks,
+.share {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  margin: 12px 0;
+}
+.share {
+  margin: 12px auto 18px;
+  max-width: min(445px, 81vw);
+}
+.share input {
+  min-width: 0;
+  flex: 1;
+  padding: 9px;
+  border: 2px solid #bd8852;
+  border-radius: 12px;
+  font-size: 16px;
+}
+.share button,
+.roomlinks button,
+.share a,
+.recovery button,
+.recovery a {
+  border-radius: 12px;
+  background: #075b74;
+  padding: 10px;
+  color: #fff !important;
+  font-size: 15px;
+  font-weight: 800;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.roomlinks button {
+  flex: 1;
+}
+.recovery {
+  position: absolute;
+  z-index: 60;
+  top: 20%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(92vw, 460px);
+  padding: 16px;
+  border-radius: 18px;
+  background: #fff0be;
+  color: #70230c;
+  box-shadow: 0 6px #673d23;
+  font-weight: 900;
+  text-align: center;
+}
+.recovery button,
+.recovery a {
+  margin: 6px;
+}
+.livebar b {
+  background: #fbe1a4;
+  color: #532814;
+  padding: 9px;
+  border-radius: 12px;
+}
+@media (max-width: 600px) {
+  .lobbybox {
+    width: 92vw;
+    margin: auto;
+    padding: 22px 0 40px;
+  }
+  .lobby,
+  .waiting {
+    align-items: start;
+    overflow-y: auto;
+    touch-action: pan-y;
+  }
+  .waiting {
+    align-items: center;
+  }
+  .join input,
+  .content input,
+  .content select {
+    font-size: 16px;
+    min-height: 44px;
+  }
+  .join .primary,
+  .join .quick,
+  .seats button,
+  .join footer a,
+  .join footer button,
+  .panel button,
+  .tools button,
+  .zoom button,
+  .mine .ribbon,
+  .market .ribbon,
+  header .threat {
+    min-height: 44px;
+  }
+  .seats button {
+    min-height: 52px;
+    font-size: 14px;
+  }
+  .join footer > * {
+    display: flex;
+    align-items: center;
+  }
+  .tools button,
+  .zoom button,
+  .panel .ribbon button {
+    width: 44px;
+    height: 44px;
+  }
+  .livebar {
+    bottom: 99px;
+    max-width: calc(100% - 76px);
+    gap: 4px;
+  }
+  .livebar a,
+  .livebar button {
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 6px 9px;
+  }
+  main:has(.panel) .livebar {
+    display: none;
+  }
+  main nav.wood {
+    width: 98vw;
+    bottom: max(8px, env(safe-area-inset-bottom));
+    padding: 5px;
+    gap: 3px;
+  }
+  main nav.wood button {
+    min-width: 44px;
+    height: 60px;
+    font-size: 13px;
+    padding: 2px;
+  }
+  header small {
+    font-size: 11px;
+  }
+  .join .ribbon {
+    font-size: 18px;
+  }
+  .panel .content {
+    max-height: 55dvh;
+    overflow-y: auto;
+    touch-action: pan-y;
+  }
+  .share button,
+  .share a {
+    font-size: 13px;
+    padding: 8px;
+  }
+  .join p {
+    font-size: 14px;
+  }
+}
