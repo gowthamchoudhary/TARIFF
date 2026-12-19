@@ -119,6 +119,11 @@ async function profile(id) {
   if (solo) {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.waitForSelector(".roomhome");
+    if (process.argv.includes("hard5")) {
+      await page.getByRole("button",{name:"5 rounds",exact:true}).click();
+      await page.getByRole("button",{name:"Hard",exact:true}).click();
+      await page.locator(".matchOptions").screenshot({path:"proof/hard5.png"});
+    }
     await page.screenshot({ path: "proof/rooms-home.png" });
     await page.locator(".roomhome .quick").click();
     await page.waitForSelector(".join .seats button, .join [role=alert]", {
@@ -154,6 +159,10 @@ async function profile(id) {
     throw Error(await page.locator(".join [role=alert]").innerText());
   await shot(id + "-joined");
   console.log(id, "joined");
+  if(process.argv.includes("hard5")) {
+    assert.match(await page.locator(".joininfo").innerText(),/5 rounds/);
+    assert.match(await page.locator(".join").innerText(),/Hard/);
+  }
   return page;
 }
 try {
