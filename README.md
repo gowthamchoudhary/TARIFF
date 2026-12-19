@@ -6,6 +6,12 @@ Eight nations compete through trade, climate strikes and war on a zoomable 3D ma
 
 **Demo video** ? recording link to be added.
 
+## Starting a game
+
+Choose **Sign up** to set an editable captain name for your Phantom wallet on this device, or **Log in** to find previous matches. Both paths use a signed message and open the captain's guide. You can also explore the guide without a wallet or open a shared room directly.
+
+In a new room, pick any free nation and confirm the seat in Phantom. No nation is preselected. A seat stays with its wallet for the match. If someone claims your selection first, choose again. Bots handle the unclaimed nations when the match starts.
+
 ## Returning to a game
 
 Use **Sign in with Phantom** on the rooms screen. Approve the message with the same wallet that claimed the seat. Signature verification happens in the browser. The app finds Nation accounts owned by that address on MagicBlock and Solana Devnet, verifies the game addresses and lists matches. The history is public. Signing out hides the list. End session separately to revoke a gameplay key.
