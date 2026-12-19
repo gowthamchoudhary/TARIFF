@@ -192,7 +192,9 @@ export function Rooms() {
             </p>
           </details>
           <footer>
-            <a href="?mock=1">Practice offline</a>
+            <a href="https://github.com/datameet/maps/tree/master/Country">
+              India map · DataMeet
+            </a>
             <a
               href="https://phantom.com/download"
               target="_blank"

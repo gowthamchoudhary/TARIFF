@@ -117,7 +117,7 @@ function Match({
             Retry
           </button>
         )}
-        <a href="?mock=1">Play mock game</a>
+        <a href="/">All rooms</a>
       </div>
     </main>
   );
@@ -294,7 +294,7 @@ function Lobby({
                 Choose my nation
               </button>
               <footer>
-                <a href="?mock=1">Try without a wallet</a>
+                <a href="/">All rooms</a>
                 <a href="https://phantom.com/" target="_blank" rel="noreferrer">
                   Get Phantom ↗
                 </a>
