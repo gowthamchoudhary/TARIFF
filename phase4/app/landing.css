@@ -1,0 +1,367 @@
+.landing {
+  overflow: auto;
+  touch-action: pan-y;
+  color: white;
+  background:
+    radial-gradient(ellipse at 75% 33%, #72e6ec, transparent 48%),
+    linear-gradient(#076b9c, #099ec5 65%, #047da3);
+  isolation: isolate;
+}
+.landing:before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background: url(/atlas.svg) center/cover;
+  opacity: 0.12;
+  z-index: -2;
+}
+.foam {
+  position: fixed;
+  inset: auto 0 0;
+  height: 12vh;
+  z-index: -1;
+  background:
+    radial-gradient(100% 100% at 30% 115%, #006a91 60%, transparent 61%),
+    radial-gradient(
+      80% 100% at 80% 110%,
+      #0a85a9 80%,
+      #71e2e1 81% 84%,
+      transparent 85%
+    );
+  pointer-events: none;
+}
+.mast,
+.mast span,
+.mast button,
+.hero,
+.heroActions,
+.heroActions button,
+.pitch h1 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.mast,
+.hero {
+  width: min(88%, 1200px);
+  margin: auto;
+  justify-content: space-between;
+}
+.mast {
+  height: 94px;
+  font-weight: 900;
+}
+.mast span {
+  letter-spacing: 2px;
+  font-size: 13px;
+}
+.mast button {
+  border-radius: 30px;
+  padding: 12px 20px;
+  background: #00597c;
+  border: 2px solid #94e7eb;
+}
+.hero {
+  min-height: calc(100dvh - 160px);
+  padding: 40px 0 90px;
+}
+.pitch {
+  width: 48%;
+  text-shadow: 0 2px #02517260;
+}
+.pitch h1 {
+  font: clamp(72px, 7.8vw, 118px)/1 var(--title);
+  letter-spacing: -0.035em;
+  transform: rotate(-4deg);
+  transform-origin: left;
+  color: #ffda55;
+  -webkit-text-stroke: 0.105em #572711;
+  paint-order: stroke fill;
+  text-shadow:
+    0 0.06em #df7625,
+    0 0.115em #612712,
+    0 0.16em #035a77;
+  gap: 0.08em;
+  margin: 0 0 0.33em;
+}
+.pitch h1 svg {
+  width: 0.76em;
+  height: 0.86em;
+  color: #fff3b3;
+  filter: drop-shadow(0 5px #862c18);
+}
+.pitch h2 {
+  font: clamp(26px, 2.65vw, 40px)/1.1 var(--title);
+  color: #fff8df;
+}
+.pitch p {
+  font-size: clamp(16px, 1.42vw, 20px);
+  line-height: 1.5;
+  margin: 16px 0 25px;
+  max-width: 485px;
+}
+.pitch small {
+  display: block;
+  font-size: 14px;
+  margin: 17px 0 4px;
+}
+.heroActions {
+  gap: 14px;
+}
+.heroActions button {
+  justify-content: center;
+  border-radius: 16px;
+  border: 3px solid #633319;
+  padding: 13px 25px;
+  font: 23px var(--title);
+  min-width: 158px;
+}
+.gold {
+  background: linear-gradient(#ffeb7f, #ffb52e);
+  box-shadow:
+    inset 0 3px #fff9b3,
+    0 5px #8c4117,
+    0 8px #00527155;
+  color: #632f17;
+  text-shadow: none;
+}
+.heroActions .teal {
+  background: linear-gradient(#139e91, #006e70);
+  border-color: #024854;
+  box-shadow:
+    inset 0 3px #32c3af,
+    0 5px #024854;
+}
+.learn,
+.pitch a {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  font-size: 15px;
+  padding: 10px 0;
+}
+.enlist {
+  max-width: 450px;
+  padding: 20px;
+  color: #603216;
+  text-shadow: none;
+  text-align: left;
+}
+.enlist input {
+  display: block;
+  background: white;
+  border: 2px solid #c58e52;
+  border-radius: 10px;
+  padding: 10px;
+  width: 100%;
+  margin-top: 8px;
+}
+.enlist small {
+  margin: 8px 0 14px;
+}
+.enlist button {
+  min-width: 0;
+  font-size: 18px;
+  padding: 10px 15px;
+}
+.enlist .back {
+  border: 0;
+}
+.voyage {
+  width: 49%;
+  aspect-ratio: 1;
+  position: relative;
+  animation: bob 6s ease-in-out infinite;
+}
+.planet {
+  position: absolute;
+  inset: 9%;
+  border-radius: 50%;
+  background: #0476b4;
+  overflow: hidden;
+  box-shadow:
+    0 22px 0 #0250755c,
+    0 0 0 6px #bef9ed,
+    0 0 0 18px #fff2,
+    0 0 0 34px #fff1;
+}
+.continents,
+.planet:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.continents {
+  background: url(/atlas.svg) repeat-x left center/202% 100%;
+  filter: hue-rotate(-60deg) saturate(1.7) drop-shadow(0 6px #946535);
+  animation: sail 75s linear infinite;
+}
+.planet:after {
+  background: radial-gradient(
+    circle at 34% 24%,
+    #fff6,
+    transparent 43%,
+    #00477730 62%,
+    #002858c7 88%
+  );
+  box-shadow: inset 0 4px 12px #fff9;
+  border-radius: 50%;
+}
+.orbit {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.orbit path {
+  animation: route 3s linear infinite;
+}
+.cargo,
+.ship {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  transform: translate(-50%, -50%);
+  width: 13%;
+  aspect-ratio: 1;
+  background: #fff7d7;
+  border: 3px solid #763616;
+  border-radius: 28%;
+  box-shadow:
+    inset 0 -5px #ffd695,
+    0 5px #954c21,
+    0 10px #033b5b50;
+}
+.cargo svg,
+.ship svg {
+  width: 65%;
+  height: 65%;
+}
+.c0 {
+  left: 17%;
+  top: 24%;
+  color: #e88e12;
+  rotate: -7deg;
+}
+.c1 {
+  left: 69%;
+  top: 18%;
+  color: #009781;
+  rotate: 8deg;
+}
+.c2 {
+  left: 84%;
+  top: 69%;
+  color: #974ed1;
+  rotate: 7deg;
+}
+.c3 {
+  left: 24%;
+  top: 81%;
+  color: #d94736;
+  rotate: -8deg;
+}
+.ship {
+  left: 50%;
+  top: 50%;
+  background: #c24822;
+  width: 16%;
+  border-radius: 50%;
+  color: #fff7c8;
+  box-shadow:
+    inset 0 0 0 4px #ffce5a,
+    0 5px #763616;
+}
+@keyframes sail {
+  to {
+    background-position: -198.0392% center;
+  }
+}
+@keyframes bob {
+  50% {
+    transform: translateY(-10px);
+  }
+}
+@keyframes route {
+  to {
+    stroke-dashoffset: -51;
+  }
+}
+@media (max-width: 850px) {
+  .mast,
+  .hero {
+    width: 92%;
+  }
+  .mast {
+    height: 64px;
+  }
+  .mast span {
+    font-size: 10px;
+    letter-spacing: 1px;
+    gap: 4px;
+  }
+  .mast button {
+    font-size: 12px;
+    padding: 10px;
+    gap: 4px;
+  }
+  .hero {
+    flex-direction: column-reverse;
+    justify-content: center;
+    padding: 10px 0 40px;
+    min-height: calc(100dvh - 70px);
+    gap: 30px;
+  }
+  .voyage {
+    width: min(65vw, 32vh, 325px);
+  }
+  .pitch {
+    text-align: center;
+    width: 100%;
+  }
+  .pitch h1 {
+    font-size: min(15.8vw, 92px);
+    justify-content: center;
+    transform-origin: center;
+    margin-bottom: 26px;
+  }
+  .pitch h2 {
+    font-size: clamp(21px, 6vw, 30px);
+  }
+  .pitch p {
+    margin: 12px auto 18px;
+    font-size: 15px;
+    max-width: 400px;
+  }
+  .heroActions {
+    justify-content: center;
+    gap: 10px;
+  }
+  .heroActions button {
+    min-width: 0;
+    padding: 12px 15px;
+    font-size: 19px;
+  }
+  .enlist {
+    margin: auto;
+  }
+  .enlist button {
+    font-size: 16px;
+    padding: 10px;
+  }
+  .cargo {
+    border-width: 2px;
+  }
+  .planet {
+    box-shadow:
+      0 0 0 4px #aff,
+      0 0 0 13px #fff2;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .voyage,
+  .continents,
+  .orbit path {
+    animation: none;
+  }
+}
