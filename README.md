@@ -1,6 +1,6 @@
 # TARRRIF
 
-[Play on Solana Devnet](https://tarrrif-devnet.vercel.app/) ? [Wallet-free mock](https://tarrrif-devnet.vercel.app/?mock=1) ? [Match screenshots and receipts](https://tarrrif-devnet.vercel.app/match.html)
+[Play on Solana Devnet](https://tarrrif-devnet.vercel.app/) | [Match screenshots and receipts](https://tarrrif-devnet.vercel.app/match.html)
 
 Eight nations compete through trade, climate strikes and war on a zoomable 3D map. Connect Phantom on Devnet. **Play vs bots** creates a fresh room. **Invite** creates a shareable link and starts a countdown after two players join. **Watch** opens a public room without a wallet. Append &watch=1 to a ?room=<room-id> link for spectator mode. Room links are public. Empty seats play as builders, traders or hoarders. See [bot balance results](phase2/BALANCE.md).
 
@@ -22,7 +22,7 @@ Bots cap market purchases for Green at 160 per Energy and Tech at 100 per Chip. 
 
 ## Architecture
 
-The Anchor program in phase2 owns the game rules. Devnet stores the lobby directory, game, market and eight nation accounts. The keeper delegates the ten match accounts to a MagicBlock Ephemeral Rollup in Asia. The phase4 Next.js and Three.js client subscribes to rollup accounts over WebSockets and recovers snapshots over HTTP. Live and mock modes share GameClient.
+The Anchor program in phase2 owns the game rules. Devnet stores the lobby directory, game, market and eight nation accounts. The keeper delegates the ten match accounts to a MagicBlock Ephemeral Rollup in Asia. The phase4 Next.js and Three.js client subscribes to rollup accounts over WebSockets and recovers snapshots over HTTP. Every playable route uses LiveGameClient.
 
 MagicBlock VRF supplies a draw during each intermission before war. Pairs are locked at round start. Session keys are implemented in the game program. The wallet authorizes a signer for up to one hour of gameplay on its nation. The tab keeps this temporary key in sessionStorage per match. Use a trusted device. Refresh in the same tab to resume or reconnect with the original wallet if prompted. Use End session to revoke. The keeper can act only for unclaimed seats.
 
@@ -36,7 +36,7 @@ The keeper commits and compares all ten accounts with devnet. It issues a single
 
 ## Run locally
 
-With Node 24, from phase4 run npm ci, npm run land, npm test and npm run dev. Open http://localhost:3000 or append ?mock=1. For rooms set NEXT_PUBLIC_KEEPER_URL to the keeper origin and NEXT_PUBLIC_KEEPER to its public address in phase4/.env.local before startup. The supervisor runs one worker per active room with a default cap of three. See the [Blitz test report](phase2/BLITZ_TESTS.md). Wallet network reporting varies. Select Devnet manually if needed. [Devnet faucet](https://faucet.solana.com/).
+With Node 24, from phase4 run npm ci, npm run land, npm test and npm run dev. Open http://localhost:3000. For rooms set NEXT_PUBLIC_KEEPER_URL to the keeper origin and NEXT_PUBLIC_KEEPER to its public address in phase4/.env.local before startup. The supervisor runs one worker per active room with a default cap of three. See the [Blitz test report](phase2/BLITZ_TESTS.md). Wallet network reporting varies. Select Devnet manually if needed. [Devnet faucet](https://faucet.solana.com/).
 
 From phase2 with Rust and Node installed, run
 
