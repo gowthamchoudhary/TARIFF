@@ -418,7 +418,7 @@ pub struct Draw {
 }
 impl Draw {
     pub fn request(&mut self, round: u8, phase: u8) -> Check {
-        if phase != 2 || !(1..=2).contains(&round) || self.pending != 0 {
+        if phase != 2 || !(1..=9).contains(&round) || self.pending != 0 {
             return Err(Fault::Invalid);
         }
         self.pending = round + 1;
@@ -429,7 +429,7 @@ impl Draw {
             || self.ready
             || target != round + 1
             || self.pending != target
-            || !(2..=3).contains(&target)
+            || !(2..=10).contains(&target)
         {
             return Err(Fault::Invalid);
         }
@@ -491,9 +491,24 @@ fn scoped_draw_is_one_shot() {
     }
 }
 pub fn next_round(phase: u8, round: u8, end: i64, now: i64) -> std::result::Result<u8, Fault> {
+    advance(phase, round, end, now, 3)
+}
+pub fn valid_mode(total: u8, difficulty: u8) -> bool {
+    matches!(total, 3 | 5 | 10) && difficulty <= 2
+}
+pub fn has_war(r: u8, total: u8) -> bool {
+    r == total || r % 2 == 0
+}
+pub fn advance(
+    phase: u8,
+    round: u8,
+    end: i64,
+    now: i64,
+    total: u8,
+) -> std::result::Result<u8, Fault> {
     match (phase, round) {
         (0, 0) => Ok(1),
-        (2, 1 | 2) if now >= end => Ok(round + 1),
+        (2, 1..=9) if round < total && now >= end => Ok(round + 1),
         _ => Err(Fault::Expired),
     }
 }
@@ -502,22 +517,77 @@ pub fn strike_round(
     round: u8,
     pairs: [u8; 8],
 ) -> std::result::Result<usize, Fault> {
-    match round {
-        1 => return Ok(climate(rows, 20)),
-        2 => {
-            for n in rows.iter_mut() {
-                n.refund()
-            }
-        }
-        3 => {
-            if climate(rows, 50) <= 1 {
-                return Ok(rows.iter().filter(|s| s.pop > 0).count());
-            }
-        }
-        _ => return Err(Fault::Invalid),
+    mode_strike(rows, round, pairs, 3, 1)
+}
+pub fn mode_strike(
+    rows: &mut [&mut State; 8],
+    round: u8,
+    pairs: [u8; 8],
+    total: u8,
+    difficulty: u8,
+) -> std::result::Result<usize, Fault> {
+    if !valid_mode(total, difficulty) || round == 0 || round > total {
+        return Err(Fault::Invalid);
     }
-    war(rows, pairs, if round == 2 { 30 } else { 50 })?;
+    let extra = u16::from(difficulty) * 10;
+    if !has_war(round, total) {
+        return Ok(climate(rows, 10 + extra));
+    }
+    if round == total {
+        let live = climate(rows, 40 + extra);
+        if live <= 1 {
+            return Ok(live);
+        }
+    } else {
+        for n in rows.iter_mut() {
+            n.refund()
+        }
+    }
+    war(
+        rows,
+        pairs,
+        if round == total {
+            40 + extra
+        } else {
+            20 + extra
+        },
+    )?;
     Ok(redistribute(rows))
+}
+#[test]
+fn modes_and_late_draws() {
+    assert!(!valid_mode(4, 1) && !valid_mode(5, 3));
+    for total in [3, 5, 10] {
+        for diff in 0..=2 {
+            for r in 1..=total {
+                assert_eq!(
+                    advance(if r == 1 { 0 } else { 2 }, r - 1, 1, 1, total).unwrap(),
+                    r
+                );
+                let mut a = [State::new(); 8];
+                let mut pairs = [NONE; 8];
+                if has_war(r, total) {
+                    let mut d = Draw::default();
+                    d.request(r - 1, 2).unwrap();
+                    d.fulfill(r - 1, 2, r, [7; 32]).unwrap();
+                    pairs = d.opponents(r, [true; 8]).unwrap();
+                }
+                mode_strike(&mut a.each_mut(), r, pairs, total, diff).unwrap();
+                let delta = u16::from(diff) * 10;
+                assert_eq!(
+                    a[0].pop,
+                    100 - if r == total {
+                        (40 + delta) * 3 / 2
+                    } else if r % 2 == 0 {
+                        (20 + delta) / 2
+                    } else {
+                        10 + delta
+                    }
+                );
+            }
+            assert!(advance(2, total, 1, 1, total).is_err());
+        }
+    }
 }
 #[test]
 fn three_round_schedule() {

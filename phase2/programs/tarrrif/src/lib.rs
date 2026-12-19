@@ -28,6 +28,9 @@ pub struct Game {
     pub trade_seconds: u16,
     pub result_seconds: u16,
     pub damage: [u16; 8],
+    // Previously reserved bytes. Zero total identifies a legacy Normal game.
+    pub total: u8,
+    pub difficulty: u8,
 }
 #[account]
 pub struct Market {
@@ -48,7 +51,10 @@ pub struct Nation {
 impl Nation {
     fn actor(&self, key: Pubkey, now: i64, host: Pubkey) -> Result<()> {
         if self.owner == Pubkey::default() {
-            require!(key == host && host != Pubkey::default(), Fault::Unauthorized);
+            require!(
+                key == host && host != Pubkey::default(),
+                Fault::Unauthorized
+            );
             return Ok(());
         }
         self.authorize(key, now)
@@ -72,6 +78,13 @@ impl Nation {
     }
 }
 impl Game {
+    fn mode(&self) -> (u8, u8) {
+        if self.total == 0 {
+            (3, 1)
+        } else {
+            (self.total, self.difficulty)
+        }
+    }
     fn trading(&self, now: i64) -> Result<()> {
         require!(self.phase == 1 && now < self.trade_end, Fault::Expired);
         Ok(())
@@ -143,6 +156,16 @@ pub mod tarrrif {
         ctx.accounts.nation.grant(key, Clock::get()?.unix_timestamp);
         Ok(())
     }
+    pub fn select_mode(ctx: Context<Configure>, total: u8, difficulty: u8) -> Result<()> {
+        let g = &mut ctx.accounts.game;
+        require!(
+            g.phase == 0 && g.total == 0 && valid_mode(total, difficulty),
+            Fault::Invalid
+        );
+        g.total = total;
+        g.difficulty = difficulty;
+        Ok(())
+    }
     pub fn configure(ctx: Context<Configure>, trade: u16, results: u16) -> Result<()> {
         let g = &mut ctx.accounts.game;
         require!(
@@ -161,12 +184,13 @@ pub mod tarrrif {
         let a = ctx.accounts;
         let now = Clock::get()?.unix_timestamp;
         let g = &a.game;
-        let next = next_round(g.phase, g.round, g.results_end, now)?;
-        if next > 1 {
+        let total = g.mode().0;
+        let next = advance(g.phase, g.round, g.results_end, now, total)?;
+        if has_war(next, total) {
             let live = a.rows().map(|n| n.pop > 0);
             let pairs = a.game.draw.opponents(next, live)?;
-            let slot = (next - 2) as usize;
-            require!(a.game.pairs[slot] == [NONE; 8], Fault::Invalid);
+            let slot = ((next - 2) % 2) as usize;
+            // Only start can write a slot, once per round after the prior strike.
             a.game.pairs[slot] = pairs;
             a.game.draw = Draw::default();
             msg!("War pairs by seat {:?}", pairs);
@@ -179,16 +203,14 @@ pub mod tarrrif {
         for (i, n) in a.rows().into_iter().enumerate() {
             n.produce(i)?
         }
-        msg!(
-            "Round {}: {}",
-            next,
-            ["Climate 20", "War 30", "Climate 50 then War 50"][(next - 1) as usize]
-        );
+        msg!("Round {} of {}", next, total);
         Ok(())
     }
     pub fn request_pairs(ctx: Context<RequestPairs>) -> Result<()> {
         let g = &mut ctx.accounts.game;
         let (round, phase) = (g.round, g.phase);
+        let total = g.mode().0;
+        require!(round < total && has_war(round + 1, total), Fault::Invalid);
         g.draw.request(round, phase)?;
         let target = g.draw.pending;
         let mut seed = g.key().to_bytes();
@@ -273,13 +295,14 @@ pub mod tarrrif {
             Fault::Expired
         );
         let r = a.game.round;
-        let pairs = if r == 1 {
+        let (total, difficulty) = a.game.mode();
+        let pairs = if !has_war(r, total) {
             [NONE; 8]
         } else {
-            a.game.pairs[(r - 2) as usize]
+            a.game.pairs[((r - 2) % 2) as usize]
         };
         let before = a.rows().map(|s| s.pop);
-        let alive = strike_round(&mut a.rows(), r, pairs)?;
+        let alive = mode_strike(&mut a.rows(), r, pairs, total, difficulty)?;
         let after = a.rows().map(|s| s.pop);
         a.game.damage = std::array::from_fn(|i| before[i].saturating_sub(after[i]));
         a.game.phase = 2;
@@ -292,7 +315,7 @@ pub mod tarrrif {
         let a = ctx.accounts;
         require!(
             a.game.phase == 2
-                && a.game.round == 3
+                && a.game.round == a.game.mode().0
                 && Clock::get()?.unix_timestamp >= a.game.results_end,
             Fault::Expired
         );
@@ -358,8 +381,11 @@ pub struct Play<'info> {
 impl Play<'_> {
     fn check(&self) -> Result<()> {
         self.game.trading(Clock::get()?.unix_timestamp)?;
-        self.nation
-            .actor(self.owner.key(), Clock::get()?.unix_timestamp, self.game.host)?;
+        self.nation.actor(
+            self.owner.key(),
+            Clock::get()?.unix_timestamp,
+            self.game.host,
+        )?;
         require!(self.nation.state.pop > 0, Fault::Invalid);
         Ok(())
     }

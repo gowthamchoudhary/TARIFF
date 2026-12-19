@@ -860,6 +860,42 @@
       "args": []
     },
     {
+      "name": "select_mode",
+      "discriminator": [
+        16,
+        215,
+        122,
+        200,
+        57,
+        134,
+        100,
+        68
+      ],
+      "accounts": [
+        {
+          "name": "host",
+          "signer": true,
+          "relations": [
+            "game"
+          ]
+        },
+        {
+          "name": "game",
+          "writable": true
+        }
+      ],
+      "args": [
+        {
+          "name": "total",
+          "type": "u8"
+        },
+        {
+          "name": "difficulty",
+          "type": "u8"
+        }
+      ]
+    },
+    {
       "name": "session",
       "discriminator": [
         223,
@@ -1402,6 +1438,14 @@
                 8
               ]
             }
+          },
+          {
+            "name": "total",
+            "type": "u8"
+          },
+          {
+            "name": "difficulty",
+            "type": "u8"
           }
         ]
       }
