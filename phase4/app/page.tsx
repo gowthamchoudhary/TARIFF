@@ -177,7 +177,7 @@ export default function Page() {
   );
 }
 function NextLobby({ client }: { client: LiveGameClient }) {
-  return <a href="/">Rooms</a>;
+  return <a href="/?rooms=1">Rooms</a>;
 }
 function Prize({ client, bot }: { client: LiveGameClient; bot: boolean }) {
   const [link, setLink] = useState<string>();
@@ -397,7 +397,7 @@ function Game({ client }: { client: GameClient }) {
             ? "Rollup offline. Your seat is saved."
             : "Round delayed. Waiting for the keeper or VRF."}
           <button onClick={() => location.reload()}>Reconnect</button>
-          <a href="/">Rooms</a>
+          <a href="/?rooms=1">Rooms</a>
         </div>
       )}
       <div className="brand">
@@ -491,7 +491,7 @@ function Game({ client }: { client: GameClient }) {
               Transaction ↗
             </a>
           )}
-          <a href="/">Rooms</a>
+          <a href="/?rooms=1">Rooms</a>
           {spectator && <b>{s.phase === 3 ? "Finished" : "Watching"}</b>}
           {s.playing && (
             <button onClick={() => client.revoke().catch((e) => N(e.message))}>

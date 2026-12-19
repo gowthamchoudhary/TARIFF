@@ -1,4 +1,5 @@
 ﻿"use client";
+import { Landing } from "./landing";
 import { difficulties, threat } from "./modes";
 import { Guide } from "./guide";
 import { authenticate, historyFor, type RecordRow } from "./account";
@@ -74,9 +75,11 @@ export function Share({ id }: { id: string }) {
 export function Rooms() {
   const [rounds, total] = useState(3),
     [difficulty, level] = useState(1);
-  const [intro, show] = useState(
-    () => !localStorage.getItem("tarrrif:guide:v1"),
+  const [landing, home] = useState(
+    () => !new URLSearchParams(location.search).has("rooms"),
   );
+  const [intro, show] = useState(false);
+  const [captain, setCaptain] = useState("");
   const [input, I] = useState(""),
     [busy, B] = useState(""),
     [error, E] = useState("");
@@ -87,6 +90,7 @@ export function Rooms() {
   useEffect(() => {
     const clear = () => {
       user("");
+      setCaptain("");
       save([]);
       warn(false);
     };
@@ -97,13 +101,22 @@ export function Rooms() {
       wallet.off("connect", clear);
     };
   }, [wallet]);
-  async function login() {
+  async function login(alias?: string, guide = false) {
     E("");
     B("Approve sign-in in Phantom");
     try {
+      if (wallet.readyState === "NotDetected")
+        throw Error("Install Phantom and select Solana Devnet.");
       await wallet.connect();
       const pk = await authenticate(wallet);
+      const key = "tarrrif:alias:" + pk.toBase58();
+      if (alias) localStorage.setItem(key, alias);
+      setCaptain(localStorage.getItem(key) || "");
       user(pk.toBase58());
+      if (guide) {
+        show(true);
+        home(false);
+      }
       B("Reading your matches from Devnet and MagicBlock");
       const result = await historyFor(pk);
       if (wallet.publicKey?.equals(pk)) {
@@ -175,6 +188,19 @@ export function Rooms() {
       B("");
     }
   }
+  if (landing)
+    return (
+      <Landing
+        busy={busy}
+        error={error}
+        login={(name) => login(name, true)}
+        guest={(rooms) => {
+          E("");
+          show(!rooms);
+          home(false);
+        }}
+      />
+    );
   return (
     <main className="lobby roomhome">
       <div className="lobbybox">
@@ -203,9 +229,17 @@ export function Rooms() {
               {account ? (
                 <section className="passport">
                   <b>
-                    Captain {account.slice(0, 5)}…{account.slice(-5)}
+                    {captain || "Captain"} / {account.slice(0, 5)}…
+                    {account.slice(-5)}
                   </b>{" "}
-                  <button onClick={() => wallet.disconnect()}>Sign out</button>
+                  <button
+                    onClick={async () => {
+                      await wallet.disconnect();
+                      home(true);
+                    }}
+                  >
+                    Sign out
+                  </button>
                   {records.map((row) => (
                     <a key={row.room} href={"/?room=" + row.room}>
                       {row.alias} · {row.nation} ·{" "}
@@ -223,13 +257,17 @@ export function Rooms() {
                   {partial && (
                     <p>
                       Some matches could not load.{" "}
-                      <button onClick={login}>Retry</button>
+                      <button onClick={() => login()}>Retry</button>
                     </p>
                   )}
                 </section>
               ) : (
                 <>
-                  <button className="primary" disabled={!!busy} onClick={login}>
+                  <button
+                    className="primary"
+                    disabled={!!busy}
+                    onClick={() => login()}
+                  >
                     Sign in with Phantom
                   </button>
                   <p>
@@ -327,6 +365,7 @@ export function Rooms() {
             </>
           )}
           <footer>
+            <button onClick={() => home(true)}>Home</button>
             <a
               href="https://phantom.com/download"
               target="_blank"
