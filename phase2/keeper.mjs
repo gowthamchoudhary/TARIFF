@@ -200,3 +200,6 @@ for (;;) {
     await sleep(3000)
   }
 }
+// The IPC disconnect listener keeps a fork alive even after the loop finishes.
+// Signal success only after all accounts and the one-time award were verified.
+if (managed) process.exit(0)
