@@ -480,3 +480,168 @@
 .recovery button {
   cursor: pointer;
 }
+
+.roomhome {
+  touch-action: pan-y;
+  grid-template-rows: minmax(min-content, 1fr);
+  background: radial-gradient(
+    ellipse at 50% 10%,
+    #65d5de,
+    #058fb4 58%,
+    #04648a
+  );
+}
+.roomhome:before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: url(/atlas.svg) center center/cover no-repeat;
+  opacity: 0.32;
+}
+.roomhome .lobbybox {
+  width: min(560px, 93vw);
+  padding: 24px 0 36px;
+}
+.chapters {
+  display: flex;
+  padding: 4px;
+  background: #eed8aa;
+  border-radius: 14px;
+  gap: 2px;
+}
+.guide button,
+.passport button,
+.skip,
+.coach button {
+  cursor: pointer;
+}
+.chapters button,
+.skip,
+.passport button {
+  background: transparent;
+  color: #75411f;
+  border: none;
+  font: 900 14px Nunito;
+  min-height: 44px;
+  flex: 1;
+  padding: 3px;
+}
+.chapters [aria-pressed="true"] {
+  background: #fff9df;
+  box-shadow: 0 2px 3px #75411f66;
+  border-radius: 10px;
+  color: #006b65;
+}
+.guide h2 {
+  font: 30px var(--title);
+  color: #582811;
+  margin: 14px 0 5px;
+}
+.guide article {
+  display: flex;
+  gap: 12px;
+  padding: 11px 0;
+  text-align: left;
+  border-top: 1px solid #ebcc91;
+}
+.guide article > span {
+  display: grid;
+  place-items: center;
+  flex: none;
+  background: #087b79;
+  color: white;
+  border-radius: 13px;
+  width: 40px;
+  height: 40px;
+  box-shadow: 0 3px #064856;
+}
+.guide article:nth-child(even) > span {
+  background: #c2631b;
+  box-shadow: 0 3px #763814;
+}
+.guide article p {
+  font: 800 15px/1.38 Nunito;
+  color: #70492c;
+  margin: 3px 0;
+  text-align: left;
+}
+.guide strong {
+  font: 19px var(--title);
+  color: #562914;
+}
+.skip,
+.guide > a,
+.passport a {
+  display: block;
+  width: 100%;
+  text-align: center;
+  color: #006966;
+  padding: 10px;
+}
+.passport {
+  background: #fff9e7;
+  padding: 6px;
+  border-radius: 14px;
+  max-height: 210px;
+  overflow: auto;
+}
+.passport a {
+  border-top: 1px solid #ebcc91;
+}
+.coach {
+  position: absolute;
+  z-index: 6;
+  bottom: 144px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  font: 800 15px Nunito;
+  max-width: 480px;
+  width: max-content;
+}
+.coach b {
+  color: #087670;
+}
+.coach button {
+  border: none;
+  border-radius: 11px;
+  background: #00776d;
+  color: white;
+  font: 18px var(--title);
+  min-height: 44px;
+  padding: 6px 12px;
+  white-space: nowrap;
+}
+.coach button:last-child {
+  color: #74341d;
+  background: transparent;
+  font-size: 24px;
+}
+@media (max-width: 760px) {
+  .coach {
+    bottom: 164px;
+    max-width: 94vw;
+    font-size: 13px;
+    gap: 3px;
+  }
+  .guide article p {
+    font-size: 14px;
+  }
+  .chapters button {
+    font-size: 12px;
+  }
+  .guide article {
+    gap: 8px;
+  }
+  .roomhome .join {
+    padding: 0 12px 12px;
+  }
+  .roomhome .join .ribbon {
+    width: calc(100% + 34px);
+    margin-left: -17px;
+  }
+}

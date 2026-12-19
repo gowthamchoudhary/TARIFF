@@ -1,4 +1,5 @@
 "use client";
+import { Guide, Coach } from "./guide";
 import { Welcome } from "./lobby";
 import { LiveGameClient, lookup, txLink } from "./live";
 import "./lobby.css";
@@ -387,6 +388,7 @@ function Game({ client }: { client: GameClient }) {
     <main>
       <World s={s} selected={sel} open={select} controls={controls} />
       <Clouds />
+      {!mode && !toast && <Coach s={s} open={open} />}
       {(s.stale || s.stuck) && (
         <div className="recovery" role="alert">
           {s.stale
@@ -586,32 +588,7 @@ function Game({ client }: { client: GameClient }) {
               </>
             )}
             {mode === "Market" && <Market s={s} buy={(j) => open("Buy", j)} />}
-            {mode === "How to play" && (
-              <>
-                <p>
-                  Lead {names[me]} through three rounds. Each starts with 10
-                  units of your good per 100 people, rounded down.
-                </p>
-                <p>
-                  Trade for 120 seconds. Buy or sell at moving prices, post a
-                  funded buy offer, or fill another nation’s offer. Set a
-                  maximum tariff before selling.
-                </p>
-                <p>
-                  Feed costs 2 Food for 10 people. Spend 4 Chips on Tech, 4
-                  Energy on Green or 4 Minerals on Shield. Green protects
-                  against climate. Shield helps in war.
-                </p>
-                <p>
-                  Survive each strike. Last standing wins, otherwise highest
-                  cash + liquidation value + 350 per Tech + 5 per person wins.
-                </p>
-                <p>
-                  Drag to pan, scroll or pinch to zoom. Tap a nation to inspect
-                  it.
-                </p>
-              </>
-            )}
+            {mode === "How to play" && <Guide start={1} />}
             {mode === "Threat" && (
               <>
                 <p>

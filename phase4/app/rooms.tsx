@@ -1,4 +1,5 @@
 ﻿"use client";
+import { Guide } from "./guide";
 import { authenticate, historyFor, type RecordRow } from "./account";
 import { useEffect, useState } from "react";
 import { PhantomWalletAdapter } from "@solana/wallet-adapter-phantom";
@@ -70,6 +71,9 @@ export function Share({ id }: { id: string }) {
   );
 }
 export function Rooms() {
+  const [intro, show] = useState(
+    () => !localStorage.getItem("tarrrif:guide:v1"),
+  );
   const [input, I] = useState(""),
     [busy, B] = useState(""),
     [error, E] = useState("");
@@ -166,105 +170,115 @@ export function Rooms() {
           TARRRIF
         </div>
         <div className="paper join">
-          <div className="ribbon">Play on Devnet</div>
-          {account ? (
-            <section className="passport">
-              <b>
-                Captain {account.slice(0, 5)}…{account.slice(-5)}
-              </b>{" "}
-              <button onClick={() => wallet.disconnect()}>Sign out</button>
-              {records.map((row) => (
-                <a key={row.room} href={"/?room=" + row.room}>
-                  {row.alias} · {row.nation} ·{" "}
-                  {row.phase === 3
-                    ? "Results"
-                    : row.phase
-                      ? "Resume round " + row.round
-                      : "Waiting"}{" "}
-                  ↗
-                </a>
-              ))}
-              {!busy && !partial && !records.length && (
-                <p>No claimed nations yet.</p>
-              )}
-              {partial && (
-                <p>
-                  Some matches could not load.{" "}
-                  <button onClick={login}>Retry</button>
-                </p>
-              )}
-            </section>
+          {intro ? (
+            <>
+              <div className="ribbon">Solana Devnet · Captain’s guide</div>
+              <Guide
+                done={() => {
+                  localStorage.setItem("tarrrif:guide:v1", "1");
+                  show(false);
+                }}
+              />
+            </>
           ) : (
             <>
-              <button className="primary" disabled={!!busy} onClick={login}>
-                Sign in with Phantom
+              {" "}
+              <div className="ribbon">Play on Devnet</div>
+              <button className="skip" onClick={() => show(true)}>
+                How to play · Blockchain
+              </button>
+              {account ? (
+                <section className="passport">
+                  <b>
+                    Captain {account.slice(0, 5)}…{account.slice(-5)}
+                  </b>{" "}
+                  <button onClick={() => wallet.disconnect()}>Sign out</button>
+                  {records.map((row) => (
+                    <a key={row.room} href={"/?room=" + row.room}>
+                      {row.alias} · {row.nation} ·{" "}
+                      {row.phase === 3
+                        ? "Results"
+                        : row.phase
+                          ? "Resume round " + row.round
+                          : "Waiting"}{" "}
+                      ↗
+                    </a>
+                  ))}
+                  {!busy && !partial && !records.length && (
+                    <p>No claimed nations yet.</p>
+                  )}
+                  {partial && (
+                    <p>
+                      Some matches could not load.{" "}
+                      <button onClick={login}>Retry</button>
+                    </p>
+                  )}
+                </section>
+              ) : (
+                <>
+                  <button className="primary" disabled={!!busy} onClick={login}>
+                    Sign in with Phantom
+                  </button>
+                  <p>
+                    Recover matches using the same wallet on any device. New
+                    players can sign in by creating a room.
+                  </p>
+                </>
+              )}
+              <button
+                disabled={!!busy}
+                className="quick"
+                onClick={() => create("solo")}
+              >
+                Play vs bots
+              </button>
+              <button
+                disabled={!!busy}
+                className="primary"
+                onClick={() => create("invite")}
+              >
+                Invite
               </button>
               <p>
-                Recover matches using the same wallet on any device. New players
-                can sign in by creating a room.
+                Invite a friend. Two players start the countdown. Bots fill free
+                seats.
               </p>
+              <p>
+                Phantom signs a room request, then a separate seat approval. One
+                active room per creator.
+              </p>
+              {busy && <p role="status">{busy}</p>}
+              {error && (
+                <p role="alert">
+                  {error}{" "}
+                  <a
+                    href="https://faucet.solana.com/"
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    Devnet faucet
+                  </a>
+                </p>
+              )}
+              <label>
+                Room link or ID
+                <input
+                  value={input}
+                  onChange={(e) => I(e.target.value)}
+                  placeholder="Paste an invite or spectator link"
+                />
+              </label>
+              <div className="roomlinks">
+                <button onClick={() => enter(false)}>Join room</button>
+                <button onClick={() => enter(true)}>Watch</button>
+              </div>
+              {recent && (
+                <a href={"/?room=" + encodeURIComponent(recent)}>
+                  Return to last room
+                </a>
+              )}
             </>
           )}
-          <button
-            disabled={!!busy}
-            className="quick"
-            onClick={() => create("solo")}
-          >
-            Play vs bots
-          </button>
-          <button
-            disabled={!!busy}
-            className="primary"
-            onClick={() => create("invite")}
-          >
-            Invite
-          </button>
-          <p>
-            Invite a friend. Two players start the countdown. Bots fill free
-            seats.
-          </p>
-          <p>
-            Phantom signs a room request, then a separate seat approval. One
-            active room per creator.
-          </p>
-          {busy && <p role="status">{busy}</p>}
-          {error && (
-            <p role="alert">
-              {error}{" "}
-              <a
-                href="https://faucet.solana.com/"
-                target="_blank"
-                rel="noreferrer"
-              >
-                Devnet faucet
-              </a>
-            </p>
-          )}
-          <label>
-            Room link or ID
-            <input
-              value={input}
-              onChange={(e) => I(e.target.value)}
-              placeholder="Paste an invite or spectator link"
-            />
-          </label>
-          <div className="roomlinks">
-            <button onClick={() => enter(false)}>Join room</button>
-            <button onClick={() => enter(true)}>Watch</button>
-          </div>
-          {recent && (
-            <a href={"/?room=" + encodeURIComponent(recent)}>
-              Return to last room
-            </a>
-          )}
-          <details>
-            <summary>How to play</summary>
-            <p>
-              Sell surplus goods to buy supplies. Food grows population. Energy
-              powers Green against climate strikes, Minerals power Shield in
-              war, and Chips raise Tech. Survive with the highest score to win.
-            </p>
-          </details>
           <footer>
             <a href="https://github.com/datameet/maps/tree/master/Country">
               India map · DataMeet
