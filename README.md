@@ -11,8 +11,14 @@ Eight nations compete through trade, climate strikes and war on a zoomable 3D ma
 * Begin with 1,000 cash and 100 people. At each round start, a nation produces one unit of its specialty per ten people. India and Brazil produce Food, USA and Saudi Arabia Energy, China and Australia Minerals, Taiwan and Japan Chips.
 * Market prices start at 50. Buy at the current price and raise it by 5. Selling lowers the price by 5 before paying. Bounds are 10 and 200. A buy offer locks cash until filled or refunded at strike time. The buyer sets a seller-specific tariff of 0%, 10% or 25%. A seller can cap the accepted tariff.
 * Spend two Food for ten people up to 150. Four Energy, Minerals or Chips buy one level of Green, Shield or Tech respectively, up to three levels.
-* Round one brings climate damage of 20. Round two brings war damage of 30. Round three applies climate 35 then war 35. Green reduces climate damage by Green times population divided by ten. War compares Shield times population. The weaker nation loses people and a fifth of each good. Its Shield power divided by ten reduces damage. Ties take half damage each. An unpaired nation sits out.
-* Zero population eliminates a nation. Survivors split its goods in whole units. Highest surviving score wins. Add cash, the proceeds of liquidating inventory unit by unit, five per person and 500 per Tech level. Earlier seat wins equal scores. With no survivors there is no trophy.
+* Round one brings climate damage of 20. Round two brings war damage of 30. Round three applies climate 50 then war 50. Green reduces climate damage by Green times population divided by ten. War compares Shield times population. The weaker nation loses people and a fifth of each good. Its Shield power divided by ten reduces damage. Ties take half damage each. An unpaired nation sits out.
+* Zero population eliminates a nation. Survivors split its goods in whole units. Highest surviving score wins. Add cash, the proceeds of liquidating inventory unit by unit, five per person and 350 per Tech level. Earlier seat wins equal scores. With no survivors there is no trophy.
+
+## Balance check
+
+In [100 held-out bot matches](phase2/balance/final.csv), 82 ended with one or two eliminations. The average was 1.20. Japan had the most wins at 19%. No bot naturally skipped all defence. In a paired 100-match test, a rotating seat survived 83 times normally and five times with both defence upgrades disabled. These local simulations use the Rust rules with seeded draws, not live VRF transactions.
+
+Bots cap market purchases for Green at 160 per Energy and Tech at 100 per Chip. See the [exact prompt diff](phase2/balance/tuning.diff) and [full results](phase2/BALANCE.md) for tuning history, win rates and limits.
 
 ## Architecture
 
@@ -39,7 +45,9 @@ From phase2 with Rust and Node installed, run
     bash test.sh
     cargo test -p tarrrif --lib
     rustc --cfg standalone -Awarnings --edition=2021 tournament.rs -o target/tournament
-    node tournament.mjs
+    node --test bots.test.mjs
+    node tournament.mjs 2027 100 target/results.csv
+    PROBE=1 node tournament.mjs 2027 100 target/probe.csv
 
 See [keeper hosting and secrets](phase2/HOSTING.md) for automatic rotation and [single-match commands](phase4/PHASE5.md) for manual playtesting. Never run both against one active directory. [Earlier engine notes](phase2/RUN.md) and [Explorer receipts](phase2/EXPLORER.md) describe the initial integration.
 
