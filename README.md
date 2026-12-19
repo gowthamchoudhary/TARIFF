@@ -6,6 +6,16 @@ Eight nations compete through trade, climate strikes and war on a zoomable 3D ma
 
 **Demo video** ? recording link to be added.
 
+## Returning to a game
+
+Use **Sign in with Phantom** on the rooms screen. Approve the message with the same wallet that claimed the seat. Signature verification happens in the browser. The app finds Nation accounts owned by that address on MagicBlock and Solana Devnet, verifies the game addresses and lists matches. The history is public. Signing out hides the list. End session separately to revoke a gameplay key.
+
+After clearing browser data, authorize a new session for an active game. The match clock keeps running while you are away. Only data retained by the networks can be recovered. There is no permanent off-chain backup. An unclaimed room may require its original invite link.
+
+Open **How to play** to revisit the guide. Round one tips use your current inventory. They open the appropriate panel and leave confirmation to you.
+
+India uses a simplified [DataMeet boundary](https://github.com/datameet/maps/tree/master/Country). See [map credits](phase4/README.md).
+
 ## Rules
 
 * Begin with 1,000 cash and 100 people. At each round start, a nation produces one unit of its specialty per ten people. India and Brazil produce Food, USA and Saudi Arabia Energy, China and Australia Minerals, Taiwan and Japan Chips.
