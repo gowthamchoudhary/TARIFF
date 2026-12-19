@@ -9,17 +9,9 @@ const countries = atlas.objects.countries;
 countries.geometries = countries.geometries.filter(
   (a) => ![356, 10].includes(+a.id),
 );
-let india;
+const region = JSON.parse(fs.readFileSync("region.json", "utf8"));
 function multi(g) {
   return g.type === "Polygon" ? [g.coordinates] : g.coordinates;
-}
-if (fs.existsSync("india.geojson")) {
-  const data = JSON.parse(
-    fs.readFileSync("india.geojson", "utf8").replace(/^\uFEFF/, ""),
-  );
-  const shapes = (data.features || [data]).map((x) => multi(x.geometry || x));
-  india = clip.union(...shapes);
-  if (!india.length) throw Error("Empty India geometry");
 }
 const project = geoEquirectangular()
   .scale(180 / Math.PI)
@@ -63,11 +55,11 @@ function projectPieces(poly) {
 const output = [];
 for (const f of feature(atlas, countries).features) {
   if (!f.geometry) continue;
-  let polys = multi(f.geometry);
-  if (india && [586, 156, 524, 64, 50, 104, 4].includes(+f.id))
-    polys = clip.difference(polys, india);
-  output.push([+f.id || 0, polys.flatMap(projectPieces)]);
+  output.push([
+    +f.id || 0,
+    region[f.id] ?? region[+f.id] ?? multi(f.geometry).flatMap(projectPieces),
+  ]);
 }
-if (india) output.push([356, india.flatMap(projectPieces)]);
+output.push([356, region[356]]);
 fs.writeFileSync("public/world.json", JSON.stringify(output));
-console.log(output.length, "features, India geometry:", !!india);
+console.log(output.length, "features, India geometry:", !!region[356]?.length);
