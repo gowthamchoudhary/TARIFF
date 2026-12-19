@@ -30,8 +30,8 @@ const chapters = [
       ],
       [
         Compass,
-        "Your first move as India",
-        "You start round one with 10 Food. Use Feed twice to spend 4 Food and reach 120 people. Buy 4 Energy and upgrade Green. On Normal, climate now takes 8 people instead of 20. With 112 people you produce 11 Food next round.",
+        "Choose your own nation",
+        "In the room, pick any free flag. Your first 100 people produce 10 units of that nation's specialty. Keep what helps you and sell spare goods for what you lack. For example, on Normal, spend 4 Energy on Green to cut the first climate hit from 20 to 10 at 100 people.",
       ],
       [
         Trophy,

@@ -506,7 +506,6 @@ export default function MapView({
               <span className="pinbody">
                 <strong>
                   <Flag i={i} />
-                  {i === 0 && !compact ? "India · " : ""}
                   {a.alias}
                 </strong>
                 <small>
