@@ -15,7 +15,7 @@ export function plan(s, beat, seed) {
       trader = kind === 'Trader'
     const action = (name, ...args) => orders.push([i, name, ...args])
     const resource = i >> 1
-    const target = s.round === 1 ? 1 : 2
+    const target = s.round % 2 === 1 && s.round !== (s.total ?? 3) ? 1 : 2
     if (beat === 0) {
       action('tariff', (i + 1) % 8, builder ? 10 : trader ? 0 : 25)
       if (n.goods[resource] > 3) action('trade', resource, 0)
@@ -51,7 +51,7 @@ export function plan(s, beat, seed) {
       } else if (trader && n.goods[resource] > 4) action('trade', resource, 0)
     } else {
       const defend =
-        builder || (!trader && s.round === 2) || (s.round === 3 && n.pop <= 65)
+        builder || (!trader && s.round === 2) || (s.round === (s.total ?? 3) && n.pop <= 65)
       const goal =
         beat === 3
           ? defend

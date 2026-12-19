@@ -32,7 +32,10 @@ if (process.argv[2] === 'new') {
   ])
     if (!Number.isInteger(value) || value < lo || value > hi)
       throw Error('Invalid match settings')
+  const rounds=arg('rounds',3),difficulty=arg('difficulty',1)
+  if(![3,5,10].includes(rounds)||![0,1,2].includes(difficulty))throw Error('Invalid match mode')
   config = {
+    rounds, difficulty,
     name,
     trade,
     results,
@@ -102,7 +105,13 @@ async function setup() {
   const lengths = Buffer.alloc(4)
   lengths.writeUInt16LE(trade)
   lengths.writeUInt16LE(results, 2)
-  await run('configure', [ix('configure', {}, lengths)])
+  const rounds=config.rounds??3, difficulty=config.difficulty??1
+  const state=await read()
+  const setup=[ix('configure', {}, lengths)]
+  if(state.total!==rounds||state.difficulty!==difficulty)setup.push(ix('select_mode',{},[rounds,difficulty]))
+  await run('configure', setup)
+  const confirmed=await read()
+  if(confirmed.total!==rounds||confirmed.difficulty!==difficulty)throw Error('Match settings not confirmed')
   if (!privateRun && !managed)
     await send(base, 'announce', [ix('announce', { directory })], [payer, host])
   config.open = true
@@ -172,10 +181,11 @@ for (;;) {
         await sleep(Math.min(1500, trade * 50))
       }
     } else if (s.phase === 2) {
-      if (s.round < 3 && !s.pending)
+      const needsDraw=s.round<s.total && (s.round+1===s.total || (s.round+1)%2===0)
+      if (needsDraw && !s.pending)
         await run('VRF ' + (s.round + 1), [ix('request_pairs')])
-      else if (s.now < s.results || (s.round < 3 && !s.ready)) await sleep(800)
-      else if (s.round === 3) await run('finish', [ix('finish')])
+      else if (s.now < s.results || (needsDraw && !s.ready)) await sleep(800)
+      else if (s.round === s.total) await run('finish', [ix('finish')])
       else await run('start ' + (s.round + 1), [ix('start')])
     } else if (s.phase === 3) {
       console.log('Winner', s.winner, s.scores)
