@@ -78,7 +78,7 @@ export function score(s: Snapshot, i: number) {
   return (
     a.cash +
     5 * a.pop +
-    500 * a.lv[0] +
+    350 * a.lv[0] +
     a.stock.reduce((v, q, g) => {
       const p = s.prices[g],
         n = Math.min(q, Math.floor((p - 10) / 5));
@@ -142,7 +142,7 @@ export function mockClient(): GameClient {
     d.time--;
     if (d.time === 60) {
       const prev = d.n.map((a) => a.pop),
-        base = d.round === 1 ? 20 : 35;
+        base = d.round === 1 ? 20 : 50;
       function distribute() {
         const live = d.n.filter((a) => a.pop);
         for (const a of d.n)
@@ -166,7 +166,7 @@ export function mockClient(): GameClient {
         const a = d.n[x],
           b = d.n[y],
           f = (z: Nation) => z.lv[2] * z.pop,
-          w = d.round === 2 ? 30 : 35;
+          w = d.round === 2 ? 30 : 50;
         if (!a.pop || !b.pop) continue;
         if (f(a) === f(b)) {
           for (const z of [a, b])
