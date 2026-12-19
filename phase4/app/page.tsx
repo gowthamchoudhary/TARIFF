@@ -1,4 +1,5 @@
 "use client";
+import { threat, difficulties } from "./modes";
 import { Guide, Coach } from "./guide";
 import { Welcome } from "./lobby";
 import { LiveGameClient, lookup, txLink } from "./live";
@@ -247,7 +248,8 @@ function Game({ client }: { client: GameClient }) {
     my = s.n[me],
     spectator = s.live && !s.playing,
     trade = s.live ? s.phase === 1 && s.time > 60 : s.time > 60,
-    war = s.round !== 1;
+    event = threat(s.round, s.total, s.difficulty),
+    war = event.war;
   const seconds = (s.live ? s.phase === 1 : trade)
       ? Math.max(0, s.time - 60)
       : s.time,
@@ -408,7 +410,7 @@ function Game({ client }: { client: GameClient }) {
         <div className="round">
           <small>ROUND</small>
           <b>
-            {s.round} <em>/ 3</em>
+            {s.round} <em>/ {s.total ?? 3}</em>
           </b>
         </div>
         <div className="clock">
@@ -425,7 +427,7 @@ function Game({ client }: { client: GameClient }) {
           <span>{war ? <Swords /> : <CloudLightning />}</span>
           <div>
             <small>{trade ? "INCOMING" : "STRIKE"}</small>
-            {["Climate 20", "War 30", "Climate + War"][s.round - 1]}
+            {event.label}
           </div>
         </button>
       </header>
@@ -592,13 +594,7 @@ function Game({ client }: { client: GameClient }) {
             {mode === "Threat" && (
               <>
                 <p>
-                  {
-                    [
-                      "Climate · 20 damage",
-                      "War · 30 damage",
-                      "Climate · 50 then War · 50",
-                    ][s.round - 1]
-                  }
+                  {difficulties[s.difficulty ?? 1]} / {event.detail}
                 </p>
                 <p>
                   {trade
@@ -677,6 +673,15 @@ function Game({ client }: { client: GameClient }) {
                       onChange={(e) => Q(+e.target.value)}
                     />
                   </label>
+                )}
+                {(mode === "Buy" || mode === "Sell") && (
+                  <p>
+                    Next unit: buy {money(s.prices[g])} / sell{" "}
+                    {money(Math.max(10, s.prices[g] - 5))}. Each market buy
+                    raises the price by 5, and each sale lowers it by 5 before
+                    payout. Other players and bots can move prices before
+                    confirmation.
+                  </p>
                 )}
                 {mode === "Offer" && (
                   <label>

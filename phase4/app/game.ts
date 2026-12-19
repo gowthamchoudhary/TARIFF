@@ -50,6 +50,8 @@ export type Snapshot = {
   n: Nation[];
   me: number;
   round: number;
+  total?: number;
+  difficulty?: number;
   time: number;
   prices: number[];
   delta: number[];
