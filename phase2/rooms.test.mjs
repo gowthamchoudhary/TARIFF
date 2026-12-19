@@ -19,6 +19,8 @@ test('health response, CORS and public room API boundaries',async()=>{
  const at=Date.now(),nonce=randomUUID()
  const signature=bs58.encode(sign(null,Buffer.from(['TARRRIF devnet room','invite',wallet,at,nonce].join('\n')),privateKey))
  const body={mode:'solo',wallet,at,nonce,signature}
+ const custom=bs58.encode(sign(null,Buffer.from(['TARRRIF devnet room','solo',wallet,at,nonce,5,1].join('\n')),privateKey))
+ for(const [rounds,difficulty] of [[5,2],[3,1],[4,1],[5,-1]])assert.equal((await post({...body,signature:custom,rounds,difficulty})).status,401)
  assert.equal((await post(body)).status,401)
  assert.equal((await post({...body,transaction:'invalid'})).status,400)
  assert.equal((await post({...body,at:0})).status,401)

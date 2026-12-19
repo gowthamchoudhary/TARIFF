@@ -83,7 +83,7 @@ async function read(c=rollup){
  scores:ids.slice(0,8).map(i=>Number(g.readBigUInt64LE(108+8*i))),winner:g[172],
  prices:[0,1,2,3].map(i=>rows[9].data.readUInt16LE(40+i*2))
  }:{}
- return {...extra,round:g[40],phase:g[41],end:Number(g.readBigInt64LE(42)),results:Number(g.readBigInt64LE(50)),now:Number(rows[10].data.readBigInt64LE(32)),nations}
+ return {...extra,total:g[193]||3,difficulty:g[193]?g[194]:1,round:g[40],phase:g[41],end:Number(g.readBigInt64LE(42)),results:Number(g.readBigInt64LE(50)),now:Number(rows[10].data.readBigInt64LE(32)),nations}
 }
 async function play(){
  let s=await read()

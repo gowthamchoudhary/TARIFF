@@ -91,29 +91,31 @@ function clean(){
  data.created=data.created.filter(t=>now-t<86400000)
  save()
 }
-function validate({wallet,mode,at,nonce,signature}){
+function validate({wallet,mode,at,nonce,signature,rounds,difficulty}){
+ const custom=rounds!==undefined||difficulty!==undefined
+ if(custom&&(![3,5,10].includes(rounds)||![0,1,2].includes(difficulty)))return false
  if(!['solo','invite'].includes(mode)||!Number.isSafeInteger(at)||Math.abs(Date.now()-at)>120000||!/^[a-f0-9-]{36}$/.test(nonce))return false
  if([wallet,mode,nonce,signature].some(v=>typeof v!=='string'))return false
  const key=new PublicKey(wallet)
  if(key.toBase58()!==wallet)return false
  const bytes=Buffer.concat([Buffer.from('302a300506032b6570032100','hex'),key.toBuffer()])
- const text=['TARRRIF devnet room',mode,wallet,at,nonce].join('\n')
+ const text=['TARRRIF devnet room',mode,wallet,at,nonce,...(custom?[rounds,difficulty]:[])].join('\n')
  return verify(null,Buffer.from(text),{key:bytes,type:'spki',format:'der'},bs58.decode(signature))
 }
-const view=({id,state,mode,wallet,created})=>({id,state,mode,creator:wallet,created})
+const view=({id,state,mode,wallet,created,rounds=3,difficulty=1})=>({id,state,mode,creator:wallet,created,rounds,difficulty})
 function create(body,reply){
- if(!body||Object.keys(body).sort().join(',')!=='at,mode,nonce,signature,wallet')return reply(400,{error:'Expected only a signed room request.'})
+ if(!body||!['at,mode,nonce,signature,wallet','at,difficulty,mode,nonce,rounds,signature,wallet'].includes(Object.keys(body).sort().join(',')))return reply(400,{error:'Expected only a signed room request.'})
  if(!validate(body))return reply(401,{error:'Expired or invalid wallet signature. Check the clock and retry.'})
- const {wallet,mode,nonce}=body
+ const {wallet,mode,nonce,rounds=3,difficulty=1}=body
  const prev=data.rooms.find(r=>r.wallet===wallet&&(r.nonce===nonce||active(r)))
  if(prev)return reply(prev.nonce===nonce?200:409,{...view(prev),error:'You already have a room. Resume it first.'})
  if(count()>=cap)return reply(429,{error:'All rooms are busy. Try again after a match ends.'})
  if(data.created.filter(t=>Date.now()-t<60000).length>=cap)return reply(429,{error:'Creation limit reached. Retry in a minute.'})
  if(data.created.length>=limit)return reply(429,{error:'Daily devnet lobby limit reached. Try again later.'})
  const key=Keypair.generate(), id=key.publicKey.toBase58(), name='match-'+randomUUID()
- const r={id,mode,wallet,nonce,state:'creating',created:Date.now(),changed:Date.now()}
+ const r={id,mode,rounds,difficulty,wallet,nonce,state:'creating',created:Date.now(),changed:Date.now()}
  writeFileSync('target/deploy/'+name+'-keypair.json',JSON.stringify([...key.secretKey]),{flag:'wx',mode:0o600})
- store(directory+'/'+id+'.json',{name,trade,results,min:mode==='solo'?1:2,wait:mode==='solo'?3:12,seed:Math.floor(Math.random()*24)})
+ store(directory+'/'+id+'.json',{name,rounds,difficulty,trade,results,min:mode==='solo'?1:2,wait:mode==='solo'?3:12,seed:Math.floor(Math.random()*24)})
  data.rooms.push(r);data.created.push(r.created);save();launch(r);reply(201,view(r))
 }
 clean()
