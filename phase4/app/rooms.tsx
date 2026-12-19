@@ -1,5 +1,6 @@
 ﻿"use client";
-import { useState } from "react";
+import { authenticate, historyFor, type RecordRow } from "./account";
+import { useEffect, useState } from "react";
 import { PhantomWalletAdapter } from "@solana/wallet-adapter-phantom";
 import { PublicKey } from "@solana/web3.js";
 import bs58 from "bs58";
@@ -73,7 +74,43 @@ export function Rooms() {
     [busy, B] = useState(""),
     [error, E] = useState("");
   const [wallet] = useState(() => new PhantomWalletAdapter());
-  const recent = localStorage.getItem("tarrrif:last-room");
+  const [account, user] = useState(""),
+    [records, save] = useState<RecordRow[]>([]),
+    [partial, warn] = useState(false);
+  useEffect(() => {
+    const clear = () => {
+      user("");
+      save([]);
+      warn(false);
+    };
+    wallet.on("disconnect", clear);
+    wallet.on("connect", clear);
+    return () => {
+      wallet.off("disconnect", clear);
+      wallet.off("connect", clear);
+    };
+  }, [wallet]);
+  async function login() {
+    E("");
+    B("Approve sign-in in Phantom");
+    try {
+      await wallet.connect();
+      const pk = await authenticate(wallet);
+      user(pk.toBase58());
+      B("Reading your matches from Devnet and MagicBlock");
+      const result = await historyFor(pk);
+      if (wallet.publicKey?.equals(pk)) {
+        save(result.rows);
+        warn(result.partial);
+      }
+    } catch (e) {
+      E((e as Error).message || "Sign-in cancelled. Retry with Phantom.");
+    } finally {
+      B("");
+    }
+  }
+  const recent =
+    account && localStorage.getItem("tarrrif:last-room:" + account);
   function enter(watch: boolean) {
     try {
       location.assign("/?room=" + roomId(input) + (watch ? "&watch=1" : ""));
@@ -113,7 +150,7 @@ export function Rooms() {
         mode,
         signature,
       });
-      localStorage.setItem("tarrrif:last-room", r.id);
+      localStorage.setItem("tarrrif:last-room:" + key, r.id);
       sessionStorage.setItem("tarrrif:owner:" + r.id, key);
       location.assign("/?room=" + r.id);
     } catch (e) {
@@ -130,7 +167,44 @@ export function Rooms() {
         </div>
         <div className="paper join">
           <div className="ribbon">Play on Devnet</div>
-          <p>Choose a nation, trade goods and survive three rounds.</p>
+          {account ? (
+            <section className="passport">
+              <b>
+                Captain {account.slice(0, 5)}…{account.slice(-5)}
+              </b>{" "}
+              <button onClick={() => wallet.disconnect()}>Sign out</button>
+              {records.map((row) => (
+                <a key={row.room} href={"/?room=" + row.room}>
+                  {row.alias} · {row.nation} ·{" "}
+                  {row.phase === 3
+                    ? "Results"
+                    : row.phase
+                      ? "Resume round " + row.round
+                      : "Waiting"}{" "}
+                  ↗
+                </a>
+              ))}
+              {!busy && !partial && !records.length && (
+                <p>No claimed nations yet.</p>
+              )}
+              {partial && (
+                <p>
+                  Some matches could not load.{" "}
+                  <button onClick={login}>Retry</button>
+                </p>
+              )}
+            </section>
+          ) : (
+            <>
+              <button className="primary" disabled={!!busy} onClick={login}>
+                Sign in with Phantom
+              </button>
+              <p>
+                Recover matches using the same wallet on any device. New players
+                can sign in by creating a room.
+              </p>
+            </>
+          )}
           <button
             disabled={!!busy}
             className="quick"
