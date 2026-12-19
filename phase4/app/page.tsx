@@ -613,7 +613,7 @@ function Game({ client }: { client: GameClient }) {
                 </p>
                 <p>
                   Survive each strike. Last standing wins, otherwise highest
-                  cash + liquidation value + 500 per Tech + 5 per person wins.
+                  cash + liquidation value + 350 per Tech + 5 per person wins.
                 </p>
                 <p>
                   Drag to pan, scroll or pinch to zoom. Tap a nation to inspect
@@ -628,7 +628,7 @@ function Game({ client }: { client: GameClient }) {
                     [
                       "Climate · 20 damage",
                       "War · 30 damage",
-                      "Climate · 35 then War · 35",
+                      "Climate · 50 then War · 50",
                     ][s.round - 1]
                   }
                 </p>
