@@ -1,4 +1,5 @@
-﻿import {
+﻿import { threat } from "./modes";
+import {
   Connection,
   PublicKey,
   Keypair,
@@ -195,6 +196,8 @@ export class LiveGameClient implements GameClient {
       market = Buffer.from(rows[9]!.data);
     const phase = game[41],
       round = game[40],
+      total = game[193] || 3,
+      difficulty = game[193] ? game[194] : 1,
       now = Number(Buffer.from(rows[10].data).readBigInt64LE(32));
     const end = Number(game.readBigInt64LE(42)),
       results = Number(game.readBigInt64LE(50));
@@ -234,9 +237,9 @@ export class LiveGameClient implements GameClient {
       };
     });
     const pairs: number[][] = [];
-    if (round > 1)
+    if (round > 1 && threat(round, total, difficulty).war)
       for (let i = 0; i < 8; i++) {
-        const j = game[92 + 8 * (round - 2) + i];
+        const j = game[92 + 8 * ((round - 2) % 2) + i];
         if (j < 8 && j > i) pairs.push([i, j]);
       }
     this.claimed = n.findIndex((a) => a.owner === this.key);
@@ -272,6 +275,8 @@ export class LiveGameClient implements GameClient {
       n,
       me,
       round,
+      total,
+      difficulty,
       phase,
       time,
       prices,

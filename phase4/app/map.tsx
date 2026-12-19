@@ -2,6 +2,7 @@
 import * as T from "three";
 import { Canvas, useThree, useFrame } from "@react-three/fiber";
 import { useState, useLayoutEffect, useEffect, useRef, useMemo } from "react";
+import { threat } from "./modes";
 import { coords, colors, names, Snapshot, ids } from "./game";
 import { terrain, Land, Y, rise } from "./terrain";
 import { Flag, Good } from "./symbols";
@@ -281,7 +282,7 @@ export default function MapView({
     oy = h / 2 + view.y * k;
   const px = (i: number) => ox + pos[i][0] * k,
     py = (i: number) => oy + pos[i][1] * k;
-  const war = s.round !== 1,
+  const { war, climate } = threat(s.round, s.total, s.difficulty),
     alarm = s.live
       ? s.phase === 1
         ? s.time <= 70
@@ -527,7 +528,7 @@ export default function MapView({
       })}
       {alarm && (
         <div className={"storm " + (war ? "war" : "")}>
-          {s.round !== 2 &&
+          {climate &&
             Array.from({ length: 42 }, (_, i) => (
               <i
                 key={i}

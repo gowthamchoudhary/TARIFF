@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { LiveGameClient, lookup, txLink } from "./live";
 import { Rooms, request, roomId, Share, type Room } from "./rooms";
+import { difficulties } from "./modes";
 import { names } from "./game";
 import { Flag, Good } from "./symbols";
 import {
@@ -275,7 +276,7 @@ function Lobby({
                 How to play
               </div>
               <div className="tour">
-                <h2>Lead a nation for three rounds</h2>
+                <h2>Lead a nation for {s.total ?? 3} rounds</h2>
                 <h3>1 · Trade your surplus</h3>Each nation produces one good.
                 Sell it, buy supplies or fill a rival’s offer. Check their
                 tariff first.
@@ -320,8 +321,12 @@ function Lobby({
                 <Users size={18} />
                 {count} / 8 players <span />
                 <Timer size={18} />
-                {s.tradeSeconds}s trade · 3 rounds
+                {s.tradeSeconds}s trade · {s.total ?? 3} rounds
               </div>
+              <p>
+                {difficulties[s.difficulty ?? 1]} / Final round hits with
+                climate and war
+              </p>
               {!!s.phase && (
                 <p>
                   In progress · Reconnect with the original wallet or{" "}

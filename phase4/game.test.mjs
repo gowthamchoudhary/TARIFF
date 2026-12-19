@@ -69,3 +69,17 @@ test("India mainland is present without date line jumps", () => {
       for (const r of poly)
         assert.ok(!r.some(([x], i) => i && Math.abs(x - r[i - 1][0]) > 180));
 });
+
+import { threat } from "./app/modes.ts";
+test("threats alternate and combine in every finale", () => {
+  for (const rounds of [3, 5, 10]) {
+    for (const difficulty of [0, 1, 2]) {
+      for (let r = 1; r <= rounds; r++) {
+        const event = threat(r, rounds, difficulty);
+        assert.equal(event.climate, r === rounds || r % 2 === 1);
+        assert.equal(event.war, r === rounds || r % 2 === 0);
+        assert.equal(event.damage, (r === rounds ? 40 : r % 2 ? 10 : 20) + 10 * difficulty);
+      }
+    }
+  }
+});

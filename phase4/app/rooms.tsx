@@ -1,4 +1,5 @@
 ﻿"use client";
+import { difficulties, threat } from "./modes";
 import { Guide } from "./guide";
 import { authenticate, historyFor, type RecordRow } from "./account";
 import { useEffect, useState } from "react";
@@ -71,6 +72,8 @@ export function Share({ id }: { id: string }) {
   );
 }
 export function Rooms() {
+  const [rounds, total] = useState(3),
+    [difficulty, level] = useState(1);
   const [intro, show] = useState(
     () => !localStorage.getItem("tarrrif:guide:v1"),
   );
@@ -142,7 +145,15 @@ export function Rooms() {
         at = Date.now(),
         nonce = crypto.randomUUID();
       B("Approve the room request in Phantom");
-      const text = ["TARRRIF devnet room", mode, key, at, nonce].join("\n");
+      const text = [
+        "TARRRIF devnet room",
+        mode,
+        key,
+        at,
+        nonce,
+        rounds,
+        difficulty,
+      ].join("\n");
       const signature = bs58.encode(
         await wallet.signMessage(new TextEncoder().encode(text)),
       );
@@ -151,6 +162,8 @@ export function Rooms() {
         wallet: key,
         at,
         nonce,
+        rounds,
+        difficulty,
         mode,
         signature,
       });
@@ -225,6 +238,40 @@ export function Rooms() {
                   </p>
                 </>
               )}
+              <fieldset disabled={!!busy} className="matchOptions">
+                <legend>Set up your match</legend>
+                <strong>Rounds</strong>
+                <div className="chapters">
+                  {[3, 5, 10].map((n) => (
+                    <button
+                      key={n}
+                      onClick={() => total(n)}
+                      aria-pressed={rounds === n}
+                    >
+                      {n} rounds
+                    </button>
+                  ))}
+                </div>
+                <strong>Difficulty</strong>
+                <div className="chapters">
+                  {difficulties.map((v, i) => (
+                    <button
+                      key={v}
+                      onClick={() => level(i)}
+                      aria-pressed={difficulty === i}
+                    >
+                      {v}
+                    </button>
+                  ))}
+                </div>
+                <p aria-live="polite">
+                  Climate and war alternate for {rounds - 1} rounds. Climate
+                  deals {threat(1, rounds, difficulty).damage} damage and war
+                  deals {threat(2, rounds, difficulty).damage}. Round {rounds}{" "}
+                  brings both at {threat(rounds, rounds, difficulty).damage}{" "}
+                  each.
+                </p>
+              </fieldset>{" "}
               <button
                 disabled={!!busy}
                 className="quick"
@@ -280,9 +327,6 @@ export function Rooms() {
             </>
           )}
           <footer>
-            <a href="https://github.com/datameet/maps/tree/master/Country">
-              India map · DataMeet
-            </a>
             <a
               href="https://phantom.com/download"
               target="_blank"
