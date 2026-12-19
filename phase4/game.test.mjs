@@ -55,11 +55,14 @@ test("all rounds and refund", async () => {
   assert.notEqual(c.getSnapshot().winner, null);
   off();
 });
-test("no date line jumps or default India", () => {
+test("India mainland is present without date line jumps", () => {
   const rows = JSON.parse(readFileSync("public/world.json"));
   assert.equal(
     rows.some(([id]) => id === 10),
     false,
+  );
+  assert.ok(
+    rows.find(([id]) => id === 356)?.[1].some((p) => p[0].length > 500),
   );
   for (const [, polys] of rows)
     for (const poly of polys)

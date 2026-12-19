@@ -102,7 +102,7 @@ function World({
 }
 const pos = coords.map(([x, y]) => [x, -Y(y) * rise]);
 const offset = [
-  [2, 8],
+  [1, 16],
   [3, -10],
   [-1, -10],
   [-4, -9],
@@ -505,6 +505,7 @@ export default function MapView({
               <span className="pinbody">
                 <strong>
                   <Flag i={i} />
+                  {i === 0 && !compact ? "India · " : ""}
                   {a.alias}
                 </strong>
                 <small>
