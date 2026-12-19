@@ -1,4 +1,4 @@
-﻿import { useState } from "react";
+﻿import { useState, useEffect } from "react";
 import {
   Globe2,
   ShieldCheck,
@@ -95,6 +95,9 @@ export function Guide({
 }) {
   const [step, set] = useState(start);
   const chapter = chapters[step];
+  useEffect(() => {
+    if (done) document.querySelector(".roomhome")?.scrollTo(0, 0);
+  }, [step]);
   return (
     <section className="guide">
       <div className="chapters">

@@ -623,7 +623,8 @@
 }
 @media (max-width: 760px) {
   .coach {
-    bottom: 164px;
+    top: 182px;
+    bottom: auto;
     max-width: 94vw;
     font-size: 13px;
     gap: 3px;
@@ -643,5 +644,15 @@
   .roomhome .join .ribbon {
     width: calc(100% + 34px);
     margin-left: -17px;
+  }
+}
+
+@media (max-height: 570px) {
+  .coach {
+    top: 96px;
+    bottom: auto;
+    max-width: 58vw;
+    font-size: 12px;
+    padding: 4px;
   }
 }
