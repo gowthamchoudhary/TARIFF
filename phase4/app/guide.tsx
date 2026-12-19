@@ -16,47 +16,57 @@ import idl from "./idl.json";
 import { names, type Snapshot } from "./game";
 const chapters = [
   {
-    title: "Lead a nation",
+    title: "Keep your nation alive",
     items: [
       [
         Globe2,
-        "Eight nations. Three rounds.",
-        "Choose a free flag or play against bots. Start with 1,000 cash and 100 people. Each round you produce one unit of your specialty per ten people.",
+        "Eight nations compete for one trophy",
+        "Start with 100 people and 1,000 cash. Protect your people while building wealth. At zero population you are out, even if you have the most cash.",
+      ],
+      [
+        Users,
+        "Your people produce your goods",
+        "Each round, every ten people produce one unit. India and Brazil grow Food, the USA and Saudi Arabia supply Energy, China and Australia mine Minerals, and Taiwan and Japan make Chips.",
       ],
       [
         Compass,
-        "Explore the world",
-        "Drag to pan, pinch or scroll to zoom. Tap a flag for its stock, defenses and offers. Your own nation is marked YOU.",
+        "Your first move as India",
+        "You start round one with 10 Food. Use Feed twice to spend 4 Food and reach 120 people. Buy 4 Energy and upgrade Green. On Normal, climate now takes 8 people instead of 20. With 112 people you produce 11 Food next round.",
       ],
       [
         Trophy,
-        "Survive and outscore rivals",
-        "At zero people you are out. Your goods go to survivors. The highest surviving score wins a trophy on Solana Devnet.",
+        "Win by surviving with the highest score",
+        "Count cash, what your goods would actually sell for, 5 per person and 350 per Tech level. Spend 4 Chips per Tech level. If only one nation survives, it wins immediately.",
       ],
     ],
   },
   {
-    title: "How to play",
+    title: "From production to the strike",
     items: [
       [
         Store,
-        "Trade before the timer runs out",
-        "Buy raises the next price by 5. Sell drops it by 5 before paying, down to 10. Post a buy offer to reserve cash or fill another player’s order. Check their tariff and set your maximum before selling.",
+        "1. Trade while the clock runs",
+        "All four goods start at 50. Everyone shares the market. Buy one at 50 and the next costs 55. Sell immediately and you get 50. If someone else buys first, the price reaches 60 and your sale pays 55. Prices stay between 10 and 200 and carry into the next round.",
+      ],
+      [
+        Wallet,
+        "2. Negotiate a better price",
+        "Post a buy offer to reserve cash. Tap another nation to fill its offer. On a 100 deal with a 10% tariff, the seller gets 90 and the buyer gets 10 back. Set your maximum tariff before selling. Direct deals leave market prices alone. Unfilled cash returns at the strike.",
       ],
       [
         Leaf,
-        "1   Climate · 20 damage",
-        "Buy 4 Energy, then upgrade Green. Each level blocks 10 damage per 100 people. Feed 2 Food for 10 more people, up to 150.",
+        "3. Prepare for climate",
+        "Check Incoming before spending. Each Green level costs 4 Energy and blocks one damage per ten people. Feed costs 2 Food for 10 people up to 150. More people mean stronger defenses and greater production.",
       ],
       [
         Swords,
-        "2   War · 30 damage",
-        "Spend 4 Minerals per Shield level. Shield × population decides your pair. The weaker nation loses people and 20% of its goods. Ties split damage.",
+        "4. Watch the war pairs",
+        "Spend 4 Minerals for one Shield level. Compare Shield times population against your drawn rival. The weaker side loses 20% of each good and takes damage reduced by one tenth of its strength. Ties take half damage each. Unpaired nations sit out.",
       ],
       [
         ShieldCheck,
-        "3   Climate then war · 50 each",
-        "Prepare both defenses. Your score is cash + what selling all stock would pay + 5 per person + 350 per Tech level. Upgrade Tech with 4 Chips.",
+        "5. Read the result and rebuild",
+        "When trade ends, the strike lands. Survivors share eliminated nations' goods. Climate and war alternate until the last round, when climate hits first, then war. Difficulty changes damage for everyone. Upgrades last all match and cap at level 3.",
       ],
     ],
   },
@@ -178,7 +188,7 @@ export function Coach({
   let action = "Buy",
     index = 1,
     text = "Collect 4 Energy for Green. You have " + me.stock[1] + ".";
-  if (me.lv[1] >= 2 || me.lv[1] * me.pop >= 200) {
+  if (me.lv[1] >= 3 || me.lv[1] * me.pop >= 100 * ((s.difficulty ?? 1) + 1)) {
     if (me.pop >= 150) return null;
     const feed = me.stock[0] >= 2;
     action = feed ? "Feed" : "Buy";
