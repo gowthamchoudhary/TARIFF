@@ -384,7 +384,9 @@ export function terrain(data: Land) {
     ][i];
     if (i !== 0 || shapes.has(0)) {
       const model = scenery(i, 0, 0, 0);
-      model.scale.setScalar(i >= 6 ? 0.82 : i === 3 ? 1.22 : 1.65);
+      model.scale.setScalar(
+        i === 0 ? 0.92 : i >= 6 ? 0.82 : i === 3 ? 1.22 : 1.65,
+      );
       model.scale.z *= 1.52;
       model.rotation.z = -0.28;
       model.position.set(a + dx, Y(b) + dy, 2.3);
