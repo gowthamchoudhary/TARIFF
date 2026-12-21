@@ -118,9 +118,7 @@ async function profile(id) {
   const solo = process.argv.includes("solo");
   if (solo) {
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.getByText("Sign up", { exact: true }).click();
-    await page.getByPlaceholder("Your name").fill(id);
-    await page.getByText("Sign up with Phantom", { exact: true }).click();
+    await page.getByRole("button", { name: "Play", exact: true }).click();
     await page.getByText("Skip to rooms", { exact: true }).click();
     await page.waitForSelector(".passport");
     if (process.argv.includes("hard5")) {
@@ -155,10 +153,6 @@ async function profile(id) {
   )
     await page.getByText("Connect Phantom", { exact: true }).click();
   assert.equal(await page.locator(".seats .chosen").count(), 0);
-  if (solo)
-    await page.waitForFunction(
-      () => document.querySelector(".join input")?.value === "Indigo",
-    );
   await page.getByPlaceholder("Your name").fill(id);
   await page
     .locator(".seats button")
@@ -239,7 +233,7 @@ try {
       sessionStorage.clear();
     });
     await a.goto(new URL(url).origin);
-    await a.getByText("Log in", { exact: true }).click();
+    await a.getByRole("button", { name: "Play", exact: true }).click();
     await a.getByText("Skip to rooms", { exact: true }).click();
     await a.locator('.passport a[href*="' + room + '"]').waitFor();
     console.log("Account restored", await a.locator(".passport").innerText());

@@ -1,4 +1,3 @@
-import { useState } from "react";
 import {
   FlagTriangleRight,
   Ship,
@@ -8,7 +7,6 @@ import {
   Gem,
   Cpu,
   ArrowRight,
-  Wallet,
 } from "lucide-react";
 import "./landing.css";
 
@@ -58,20 +56,16 @@ function Globe() {
   );
 }
 export function Landing({
-  login,
+  play,
   guest,
   busy,
   error,
 }: {
-  login: (alias?: string) => Promise<void>;
+  play: () => Promise<void>;
   guest: (rooms: boolean) => void;
   busy: string;
   error: string;
 }) {
-  const [signup, setSignup] = useState(false),
-    [alias, setAlias] = useState("");
-  const valid =
-    !!alias.trim() && new TextEncoder().encode(alias.trim()).length <= 32;
   return (
     <main className="landing">
       <div className="foam" aria-hidden="true" />
@@ -94,61 +88,11 @@ export function Landing({
             Choose one of eight nations. Trade for supplies, defend your people
             and finish richer than your rivals.
           </p>
-          {signup ? (
-            <form
-              className="paper enlist"
-              onSubmit={(e) => {
-                e.preventDefault();
-                if (valid && !busy) void login(alias.trim());
-              }}
-            >
-              <label>
-                Choose your captain name
-                <input
-                  autoFocus
-                  maxLength={32}
-                  placeholder="Your name"
-                  value={alias}
-                  onChange={(e) => setAlias(e.target.value)}
-                />
-              </label>
-              <small>
-                {alias.trim() && !valid
-                  ? "Keep your name within 32 bytes."
-                  : "Saved on this device for your Phantom wallet. You can edit it before joining."}
-              </small>
-              <div className="heroActions">
-                <button className="gold" disabled={!valid || !!busy}>
-                  Sign up with Phantom
-                </button>
-                <button
-                  type="button"
-                  className="back"
-                  disabled={!!busy}
-                  onClick={() => setSignup(false)}
-                >
-                  Back
-                </button>
-              </div>
-            </form>
-          ) : (
-            <div className="heroActions">
-              <button
-                className="gold"
-                disabled={!!busy}
-                onClick={() => setSignup(true)}
-              >
-                Sign up <ArrowRight />
-              </button>
-              <button
-                className="teal"
-                disabled={!!busy}
-                onClick={() => login()}
-              >
-                <Wallet /> Log in
-              </button>
-            </div>
-          )}
+          <div className="heroActions">
+            <button className="gold" disabled={!!busy} onClick={play}>
+              Play <ArrowRight />
+            </button>
+          </div>
           {busy ? (
             <p role="status">{busy}</p>
           ) : error ? (
@@ -163,7 +107,7 @@ export function Landing({
               </a>
             </p>
           ) : (
-            !signup && <small>Use your Phantom wallet on Solana Devnet.</small>
+            <small>Sign a message with Phantom on Solana Devnet.</small>
           )}
           <button
             disabled={!!busy}

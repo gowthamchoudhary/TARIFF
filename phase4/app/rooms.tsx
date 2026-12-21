@@ -101,7 +101,7 @@ export function Rooms() {
       wallet.off("connect", clear);
     };
   }, [wallet]);
-  async function login(alias?: string, guide = false) {
+  async function login(guide = false) {
     E("");
     B("Approve sign-in in Phantom");
     try {
@@ -110,7 +110,6 @@ export function Rooms() {
       await wallet.connect();
       const pk = await authenticate(wallet);
       const key = "tarrrif:alias:" + pk.toBase58();
-      if (alias) localStorage.setItem(key, alias);
       setCaptain(localStorage.getItem(key) || "");
       user(pk.toBase58());
       if (guide) {
@@ -193,7 +192,7 @@ export function Rooms() {
       <Landing
         busy={busy}
         error={error}
-        login={(name) => login(name, true)}
+        play={() => login(true)}
         guest={(rooms) => {
           E("");
           show(!rooms);

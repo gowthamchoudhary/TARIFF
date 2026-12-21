@@ -8,7 +8,7 @@ Eight nations compete through trade, climate strikes and war on a zoomable 3D ma
 
 ## Starting a game
 
-Choose **Sign up** to set an editable captain name for your Phantom wallet on this device, or **Log in** to find previous matches. Both paths use a signed message and open the captain's guide. You can also explore the guide without a wallet or open a shared room directly.
+Choose **Play** to sign a message with Phantom, open the captain's guide and load previous matches. Enter or edit your captain name when choosing a nation. This device remembers it for your wallet after you claim a seat. You can also explore the guide without a wallet or open a shared room directly.
 
 In a new room, pick any free nation and confirm the seat in Phantom. No nation is preselected. A seat stays with its wallet for the match. If someone claims your selection first, choose again. Bots handle the unclaimed nations when the match starts.
 

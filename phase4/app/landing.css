@@ -125,46 +125,12 @@
   color: #632f17;
   text-shadow: none;
 }
-.heroActions .teal {
-  background: linear-gradient(#139e91, #006e70);
-  border-color: #024854;
-  box-shadow:
-    inset 0 3px #32c3af,
-    0 5px #024854;
-}
 .learn,
 .pitch a {
   text-decoration: underline;
   text-underline-offset: 4px;
   font-size: 15px;
   padding: 10px 0;
-}
-.enlist {
-  max-width: 450px;
-  padding: 20px;
-  color: #603216;
-  text-shadow: none;
-  text-align: left;
-}
-.enlist input {
-  display: block;
-  background: white;
-  border: 2px solid #c58e52;
-  border-radius: 10px;
-  padding: 10px;
-  width: 100%;
-  margin-top: 8px;
-}
-.enlist small {
-  margin: 8px 0 14px;
-}
-.enlist button {
-  min-width: 0;
-  font-size: 18px;
-  padding: 10px 15px;
-}
-.enlist .back {
-  border: 0;
 }
 .voyage {
   width: 49%;
@@ -341,13 +307,6 @@
     min-width: 0;
     padding: 12px 15px;
     font-size: 19px;
-  }
-  .enlist {
-    margin: auto;
-  }
-  .enlist button {
-    font-size: 16px;
-    padding: 10px;
   }
   .cargo {
     border-width: 2px;

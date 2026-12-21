@@ -192,6 +192,13 @@ function Lobby({
         if (!mine && (seat < 0 || !s.n[seat]?.bot))
           throw Error("Choose an available nation.");
         await client.claim(seat, alias);
+        if (!mine && owner && alias.trim()) {
+          try {
+            localStorage.setItem("tarrrif:alias:" + owner, alias.trim());
+          } catch {
+            // A storage failure should not interrupt a successful claim.
+          }
+        }
       }
     } catch (e) {
       const msg = (e as Error).message;
