@@ -1,24 +1,57 @@
+<div align="center">
+
 # TARRRIF
 
-[Play on Solana Devnet](https://tarrrif-devnet.vercel.app/) | [Match screenshots and receipts](https://tarrrif-devnet.vercel.app/match.html)
+**Eight nations. One shared market. One trophy.**
 
-Eight nations compete through trade, climate strikes and war on a zoomable 3D map. Connect Phantom on Devnet. **Play vs bots** creates a fresh room. **Invite** creates a shareable link and starts a countdown after two players join. **Watch** opens a public room without a wallet. Append &watch=1 to a ?room=<room-id> link for spectator mode. Room links are public. Empty seats play as builders, traders or hoarders. See [bot balance results](phase2/BALANCE.md).
+[**Play on Solana Devnet**](https://tarrrif-devnet.vercel.app/) · [Match screenshots and receipts](https://tarrrif-devnet.vercel.app/match.html) · [How to play](#how-to-play) · [Run locally](#run-locally)
 
-**Demo video** ? recording link to be added.
+[![TARRRIF title screen with a globe and four trade resources. Open the game on Devnet.](phase4/previews/hero.png)](https://tarrrif-devnet.vercel.app/)
 
-## Starting a game
+</div>
 
-Choose **Play** to sign a message with Phantom, open the captain's guide and load previous matches. Enter or edit your captain name when choosing a nation. This device remembers it for your wallet after you claim a seat. You can also explore the guide without a wallet or open a shared room directly.
+Lead a nation through climate strikes and wars. Sell your surplus, set tariffs on rivals and decide how much to spend on defence. Every market trade changes the price for everyone. **The highest-scoring nation still standing wins.**
+
+| Opening round · India on the world map | Final round · Climate and war strike together |
+| :---: | :---: |
+| [![India's opening inventory and market quotes](phase4/previews/india-world.png)](phase4/previews/india-world.png) | [![War pairings and damage across the map](phase4/public/demo/results.png)](phase4/public/demo/results.png) |
+
+## How the tech stack works
+
+| Technology | What it does in a match |
+| --- | --- |
+| **Next.js, React & TypeScript** | The [rooms screen](phase4/app/rooms.tsx) handles invites and match history. The [live client](phase4/app/live.ts) sends player actions and keeps the interface in sync with the game. |
+| **Three.js & React Three Fiber** | The [3D map](phase4/app/map.tsx) lets players zoom across the world, inspect nations and follow attacks between rivals. |
+| **Phantom & Solana Web3.js** | Phantom signs the seat claim. Players can authorize a [temporary key](phase4/app/live.ts) for up to an hour so they can trade and upgrade without approving every move in their wallet. |
+| **Rust & Anchor** | The [Solana program](phase2/programs/tarrrif/src/lib.rs) checks each move, updates prices and inventories, resolves strikes and calculates the final scores. |
+| **MagicBlock Ephemeral Rollups** | The [keeper](phase2/keeper.mjs) delegates ten Devnet accounts to the Asia rollup for live play. These hold the game, the market and eight nations. The client receives changes over WebSockets and fetches a fresh snapshot over HTTP if needed. |
+| **MagicBlock VRF** | Before each war round, the program requests verifiable randomness to draw opponents. Pairings lock when the round starts. |
+| **Node.js & Solana Token-2022** | The [keeper](phase2/keeper.mjs) runs [bots](phase2/bots.mjs) for unclaimed seats. At settlement it commits all ten accounts back to Devnet and checks that they match the rollup. The [trophy script](phase2/trophy.mjs) mints one trophy and revokes mint authority. Bot trophies go to the keeper wallet. |
+
+## How to play
+
+Select **Devnet** in Phantom. Choose **Play**, sign the message and open the captain's guide. You can also read the guide without a wallet.
+
+| Mode | Getting started |
+| --- | --- |
+| **Play vs bots** | Start a fresh room. Bots fill empty seats as builders, traders or hoarders. |
+| **Invite** | Share the public room link. The countdown starts once two players join. |
+| **Watch** | Spectate without a wallet. Add `&watch=1` to a link that already contains `?room=<room-id>`. |
 
 In a new room, pick any free nation and confirm the seat in Phantom. No nation is preselected. A seat stays with its wallet for the match. If someone claims your selection first, choose again. Bots handle the unclaimed nations when the match starts.
 
-## Returning to a game
+<details>
+<summary><strong>Returning to a game and managing your session</strong></summary>
+
+Your browser stores the temporary gameplay key in `sessionStorage` for this match. Use a trusted device. Refresh in the same tab to resume.
 
 Use **Sign in with Phantom** on the rooms screen. Approve the message with the same wallet that claimed the seat. Signature verification happens in the browser. The app finds Nation accounts owned by that address on MagicBlock and Solana Devnet, verifies the game addresses and lists matches. The history is public. Signing out hides the list. End session separately to revoke a gameplay key.
 
 After clearing browser data, authorize a new session for an active game. The match clock keeps running while you are away. Only data retained by the networks can be recovered. There is no permanent off-chain backup. An unclaimed room may require its original invite link.
 
 Open **How to play** to revisit the guide. Round one tips use your current inventory. They open the appropriate panel and leave confirmation to you.
+
+</details>
 
 India uses a simplified [DataMeet boundary](https://github.com/datameet/maps/tree/master/Country). See [map credits](phase4/README.md).
 
@@ -52,15 +85,7 @@ In [100 held-out bot matches](phase2/balance/final.csv), 82 ended with one or tw
 
 Bots cap market purchases for Green at 160 per Energy and Tech at 100 per Chip. See the [exact prompt diff](phase2/balance/tuning.diff) and [full results](phase2/BALANCE.md) for tuning history, win rates and limits.
 
-## Architecture
-
-The Anchor program in phase2 owns the game rules. Devnet stores the lobby directory, game, market and eight nation accounts. The keeper delegates the ten match accounts to a MagicBlock Ephemeral Rollup in Asia. The phase4 Next.js and Three.js client subscribes to rollup accounts over WebSockets and recovers snapshots over HTTP. Every playable route uses LiveGameClient.
-
-MagicBlock VRF supplies a draw during each intermission before war. Pairs are locked at round start. Session keys are implemented in the game program. The wallet authorizes a signer for up to one hour of gameplay on its nation. The tab keeps this temporary key in sessionStorage per match. Use a trusted device. Refresh in the same tab to resume or reconnect with the original wallet if prompted. Use End session to revoke. The keeper can act only for unclaimed seats.
-
-The keeper commits and compares all ten accounts with devnet. It issues a single zero-decimal Token-2022 trophy with revoked mint authority to the winner. Bot awards go to the keeper wallet. The next lobby opens after verification.
-
-## Explorer
+## Verify a match on Solana Explorer
 
 * [Program](https://explorer.solana.com/address/U277dpLfpudKVzniMYiGza15yfSnZAEsUmTV1HoKTCy?cluster=devnet) and [settled bot match](https://explorer.solana.com/address/5yyNcoyXA2nhdrRfrrxETeYSCBi5AfKYKmLXZfjfVA2r?cluster=devnet)
 * [Round two VRF request](https://explorer.solana.com/tx/3Tk1ygD9nP23SpmwYGemkLV9abpnnJPBmJLFBGi164NKAriLuqZPVF5f4iF99oXV3VU4oVZtyMFRoiBZfpzZ2oF?cluster=custom&customUrl=https%3A%2F%2Fdevnet-as.magicblock.app%2F) and [round three VRF request](https://explorer.solana.com/tx/4Wk93E6cLDiK7LkQ7Msrc7WMsmCggHyc8f12kUmNv5VBeQz6wgGvbnK1VRMJBCA4HZRXKfqMp5K3XJp6ghA7nSgi?cluster=custom&customUrl=https%3A%2F%2Fdevnet-as.magicblock.app%2F)
@@ -68,10 +93,25 @@ The keeper commits and compares all ten accounts with devnet. It issues a single
 
 ## Run locally
 
-With Node 24, from phase4 run npm ci, npm run land, npm test and npm run dev. Open http://localhost:3000. For rooms set NEXT_PUBLIC_KEEPER_URL to the keeper origin and NEXT_PUBLIC_KEEPER to its public address in phase4/.env.local before startup. The supervisor runs one worker per active room with a default cap of three. See the [Blitz test report](phase2/BLITZ_TESTS.md). Wallet network reporting varies. Select Devnet manually if needed. [Devnet faucet](https://faucet.solana.com/).
+### Game client
 
-From phase2 with Rust and Node installed, run
+Use Node.js 24. To enable rooms, set `NEXT_PUBLIC_KEEPER_URL` to the keeper origin and `NEXT_PUBLIC_KEEPER` to its public address in `phase4/.env.local` before starting the client.
 
+```sh
+cd phase4
+npm ci
+npm run land
+npm test
+npm run dev
+```
+
+Open [localhost:3000](http://localhost:3000). The supervisor runs one worker per active room with a default cap of three. See the [Blitz test report](phase2/BLITZ_TESTS.md). Wallet network reporting varies. Select Devnet manually if needed. [Devnet faucet](https://faucet.solana.com/).
+
+### Game program and bot simulations
+
+From the repository root, run these commands with Rust, Node.js and Bash installed.
+
+    cd phase2
     npm ci
     mkdir -p target
     bash test.sh
